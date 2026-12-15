@@ -101,6 +101,12 @@ npm.cmd test -- -g "UI-05 " 2>&1 | Tee-Object -FilePath "artifacts/logs/ui-05-$(
 
 新增测试请参照 [新增用例规范](docs/新增用例规范.md)。修改测试或场景后运行 `npm.cmd run catalog`，检查 docs 下三份 CSV 的变化。提交前运行 `npm.cmd run check` 和 `npm.cmd run contracts`。运行环境、登录凭据、日志、录像和执行报告保留在本机。
 
+## 测试进程自动清理
+
+桌面和登录态用例关闭工作台后，夹具按本次样本的完整路径匹配 harmony-acp 进程，结束后复查。整轮结束时 Playwright 再检查本仓库测试输出中的样本和当前用户临时目录下的旧版 suite-e2e-XXXXXX/sample 样本，只清理父进程已退出的匹配项。
+
+强制关闭终端可能导致收尾钩子没有执行，此时可在根目录运行 `npm.cmd run cleanup:agents` 补查。清理命令只结束匹配的进程，不删除 .runtime、登录态、样本、日志或报告。普通项目的 Agent 不在匹配范围内。
+
 ## 在 PowerShell 运行
 
 按[新机指南](docs/环境配置与首次运行.md)准备环境。CODE_EXE、EXT_PATH、DEVECO_HOME 可指定 VS Code、插件和 DevEco 根目录。录制依赖 PATH 中的 FFmpeg、微软雅黑字体及可交互桌面。
@@ -134,7 +140,7 @@ npm.cmd test -- -g "UI-05 " 2>&1 | Tee-Object -FilePath "artifacts/logs/ui-05-$(
 - npm.cmd run audit:report 根据最近一轮审计的本地结果生成报告，需保留原始附件。node audit/validate.cjs 在 Edge 中检查表格数量、筛选及搜索。既往录像批次和data/ 下的原始清单保留作参考。
 - 业务验收表包含原 52 组非语言服务流程的 114 条正反向步骤及 18 条新增检查，共 132 条。执行场景、关联用例和主流程验收状态分开记录。完整闭环需要工程、服务和设备三侧的证据，不能按 UI 回放通过数折算。
 
-配置目录、扩展目录与样本目录按用例分离。仅样本配置关闭工作区信任提示。脚本结束仅清理命令行精确匹配本次样本目录的残留 Harmony ACP 进程。用户级 Agent 状态仍可能共享。录像仅包含工作台，系统原生窗口与音频不在录像中。record-results 下含原始帧、日志和样本，请勿分享整个目录。真实账号请使用独立系统用户并关闭敏感阶段录制。
+配置目录、扩展目录与样本目录按用例分离。仅样本配置关闭工作区信任提示。测试进程清理范围见上文。用户级 Agent 状态仍可能共享。录像仅包含工作台，系统原生窗口与音频不在录像中。record-results 下含原始帧、日志和样本，请勿分享整个目录。真实账号请使用独立系统用户并关闭敏感阶段录制。
 
 ## 单账号登录后回归
 

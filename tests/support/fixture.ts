@@ -1,3 +1,4 @@
+import { cleanupAgents } from "./cleanup";
 import { widenAssistant } from "./wide";
 import { record } from "./record";
 import {
@@ -7,10 +8,9 @@ import {
   type Page,
   type Browser,
 } from "@playwright/test";
-import { spawn, execFileSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-
 
 const code = process.env.CODE_EXE || path.resolve(".runtime/portable/Code.exe");
 const { target } = require("../../scripts/extension.cjs");
@@ -179,18 +179,7 @@ export const test = base.extend<{ workbench: Page }>({
           new Promise((r) => setTimeout(r, 2500)),
         ]);
       if (child.exitCode === null) child.kill();
-      execFileSync(
-        "powershell.exe",
-        [
-          "-NoProfile",
-          "-ExecutionPolicy",
-          "Bypass",
-          "-File",
-          path.resolve("cleanup.ps1"),
-          path.join(root, "sample"),
-        ],
-        { timeout: 15000 },
-      );
+      cleanupAgents(path.join(root, "sample"));
     }
   },
 });

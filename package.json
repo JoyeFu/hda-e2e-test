@@ -2,6 +2,7 @@
   "name": "harmonyos-developersuite-e2e",
   "private": true,
   "scripts": {
+    "cleanup:agents": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File cleanup.ps1",
     "test": "playwright test",
     "plugin:info": "node scripts/extension.cjs",
     "inventory": "node scripts/inventory.cjs",

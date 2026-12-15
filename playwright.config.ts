@@ -2,6 +2,7 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests",
   workers: 1,
+  globalTeardown: "./tests/support/cleanup.ts",
   grep:
     process.env.LSP_ONLY === "1"
       ? /^(?=.*(?:LANG-0[12]|HOST-0[34]|ENV-01|SCHEMA-01))/

@@ -3,6 +3,7 @@ export default defineConfig({
   testDir: "./tests",
   testMatch: "**/authenticated/*.auth.ts",
   workers: 1,
+  globalTeardown: "./tests/support/cleanup.ts",
   timeout: 400000,
   retries: 0,
   outputDir: ".runtime/auth/results",
