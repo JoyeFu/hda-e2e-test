@@ -1,5 +1,7 @@
 # HarmonyOS Developer Suite 0.2.5 端到端回归
 
+**首次接手项目请先阅读 [环境配置与首次运行](docs/环境配置与首次运行.md)**。仓库不包含被测插件。先安装依赖和 0.2.5 插件，准备 VS Code，再运行 `npm.cmd test -- -g "UI-01 "` 验证未登录首页。
+
 本机使用 Windows x64、VS Code 1.149.0、Node 24、DevEco Studio 6.1.1.300。独立配置加载本机插件，不修改源码或添加标识。HOST 和 SCHEMA 用例额外加载 probe 观察扩展，检查宿主注册、配置或语言服务。常规 UI 用例通过真实工作台与嵌套 Webview 交互。
 
 ## 目录与版本管理
@@ -78,7 +80,7 @@ npm.cmd test -- -g "UI-05 " 2>&1 | Tee-Object -FilePath "artifacts/logs/ui-05-$(
 
 ## 在 PowerShell 运行
 
-首次在新机器执行 npm.cmd ci 和 .\setup.ps1。本机已安装。CODE_EXE、EXT_PATH、DEVECO_HOME 可指定 VS Code、插件和 DevEco 根目录。录制依赖 PATH 中的 FFmpeg、微软雅黑字体及可交互桌面。
+按[新机指南](docs/环境配置与首次运行.md)准备环境。CODE_EXE、EXT_PATH、DEVECO_HOME 可指定 VS Code、插件和 DevEco 根目录。录制依赖 PATH 中的 FFmpeg、微软雅黑字体及可交互桌面。
 
 - npm.cmd run check 检查 TypeScript。
 - npm.cmd run contracts 执行 191 项包级检查，含 175 项清单基线、1 项数量和唯一性、15 项配置正反例。不会触发 Webview 消息或后端操作。
