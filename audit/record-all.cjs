@@ -85,7 +85,7 @@ run("TSC", "TypeScript 类型检查", [
 run("BASE", "非 LSP 静态检查", [
   "--test",
   "--test-reporter=dot",
-  "contracts.cjs",
+  "tests/contracts.cjs",
 ]);
 run("WIRE", "四向消息清单", ["audit/protocol.cjs"]);
 run("AUTH-SELF", "虚拟凭据与登录桥接自检", ["auth/start.cjs", "selftest"]);

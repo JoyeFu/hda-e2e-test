@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
+  testDir: "./tests",
   testMatch: "**/signed.auth.ts",
   workers: 1,
   timeout: 400000,

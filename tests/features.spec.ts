@@ -1,5 +1,5 @@
-import { test } from "./fixture";
-import { SuitePage } from "./SuitePage";
+import { test } from "./support/fixture";
+import { SuitePage } from "./support/SuitePage";
 import { expect, type Page } from "@playwright/test";
 
 const menu = (p: Page) =>

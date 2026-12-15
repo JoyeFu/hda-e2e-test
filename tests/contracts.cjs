@@ -22,9 +22,9 @@ const rows = (f) =>
     .filter(Boolean)
     .filter((x) => !/"(languages|snippets|grammars|Schema)"|"arkts\./.test(x))
     .map((x) => x.split('","').slice(1, 4).join(" | "));
-const ids=fs.readFileSync("inventory-0.2.5.csv","utf8").split(/\r?\n/).slice(1).map(x=>x.split('","').slice(1,4).join(" | "))
-const baseline = rows("inventory-0.2.5.csv");
-execFileSync(process.execPath, ["inventory.cjs", root, csv]);
+const ids=fs.readFileSync("data/inventory-0.2.5.csv","utf8").split(/\r?\n/).slice(1).map(x=>x.split('","').slice(1,4).join(" | "))
+const baseline = rows("data/inventory-0.2.5.csv");
+execFileSync(process.execPath, ["scripts/inventory.cjs", root, csv]);
 const actual = rows(csv);
 fs.unlinkSync(csv);
 fs.rmdirSync(tmp);

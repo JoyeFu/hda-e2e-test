@@ -1,7 +1,7 @@
 const fs = require("node:fs"),
   path = require("node:path");
 const base = process.argv[2];
-if (!base) throw Error("node inventory.cjs <插件目录> [输出文件]");
+if (!base) throw Error("node scripts/inventory.cjs <插件目录> [输出文件]");
 const read = (x) => fs.readFileSync(path.join(base, x), "utf8");
 const p = JSON.parse(read("package.json")),
   c = p.contributes;

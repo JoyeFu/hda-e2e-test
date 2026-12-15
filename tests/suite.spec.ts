@@ -1,6 +1,6 @@
-import { test } from "./fixture";
+import { test } from "./support/fixture";
 import { expect } from "@playwright/test";
-import { SuitePage } from "./SuitePage";
+import { SuitePage } from "./support/SuitePage";
 
 test("UI-01 侧栏打开未登录首页并显示会话工具栏", async ({ workbench }) => {
   const suite = new SuitePage(workbench);

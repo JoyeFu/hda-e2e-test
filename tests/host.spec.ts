@@ -1,4 +1,4 @@
-import { test } from "./fixture";
+import { test } from "./support/fixture";
 import { expect } from "@playwright/test";
 import fs from "node:fs";
 for (const [code, title] of [
@@ -23,7 +23,7 @@ for (const [code, title] of [
     expect(host.active).toBe(true);
     expect(host.version).toBe("0.2.5");
     const entries = fs
-      .readFileSync("inventory-0.2.5.csv", "utf8")
+      .readFileSync("data/inventory-0.2.5.csv", "utf8")
       .split(/\r?\n/)
       .map((x) => x.split('","'));
     for (const [, kind, id] of entries) {

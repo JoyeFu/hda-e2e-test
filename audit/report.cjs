@@ -9,7 +9,7 @@ const json = (f) => JSON.parse(read(f));
 const desktop = json("audit/desktop-final.json"),
   web = json("audit/web-results.json"),
   wire = json("audit/protocol.json");
-const cases = read("scenarios.psv")
+const cases = read("data/scenarios.psv")
   .split(/\r?\n/)
   .slice(1)
   .map((l) => l.split("|"));
@@ -17,11 +17,11 @@ const extra = read("audit/extra.psv")
   .split(/\r?\n/)
   .slice(1)
   .map((l) => l.split("|"));
-const base = read("inventory-0.2.5.csv")
+const base = read("data/inventory-0.2.5.csv")
   .split(/\r?\n/)
   .slice(1)
   .map((x) => x.split('","').slice(1, 3));
-const plan = read("业务验收用例.csv")
+const plan = read("docs/业务验收用例.csv")
   .split(/\r?\n/)
   .slice(1)
   .map((x) => x.slice(1, -1).split('","'));
@@ -109,7 +109,7 @@ for (const [id, file, name] of [
           .filter((l) => l.startsWith("编辑器到 Webview "))
           .join(" / ")
       : "未使用真实模型生成内容。",
-    "signed.auth.ts",
+    "tests/signed.auth.ts",
   ]);
 }
 for (const w of web)

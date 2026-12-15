@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
+  testDir: "./tests",
   workers: 1,
   grep:
     process.env.LSP_ONLY === "1"

@@ -1,6 +1,6 @@
 const fs=require('node:fs')
-const baseline=fs.readFileSync("inventory-0.2.5.csv","utf8").trim().split(/\r?\n/).slice(1).map(x=>x.split('","').slice(1,3))
-const cases=fs.readFileSync('scenarios.psv','utf8').trim().split(/\r?\n/).slice(1)
+const baseline=fs.readFileSync("data/inventory-0.2.5.csv","utf8").trim().split(/\r?\n/).slice(1).map(x=>x.split('","').slice(1,3))
+const cases=fs.readFileSync('data/scenarios.psv','utf8').trim().split(/\r?\n/).slice(1)
 const csv=(file,rows)=>fs.writeFileSync(file,'\ufeff'+rows.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'))
 const matrix=baseline.map(()=>[])
 const planned=[['用例编号','优先级','对应清单','场景','前置条件','操作步骤','预期结果','执行状态','实际结果与证据']]
@@ -28,6 +28,6 @@ for(const [i,row] of baseline.entries()){
  const parts=[row[0]==='命令'?'HOST-01':row[0]==='设置'?'HOST-02':'',links[i+1]||'']
  trace.push(['DECL-'+String(i+1).padStart(3,'0'),...row,matrix[i].join(' '),parts.join(' ').trim()])
 }
-csv('业务验收用例.csv',planned)
-csv('覆盖映射.csv',trace)
+csv('docs/业务验收用例.csv',planned)
+csv('docs/覆盖映射.csv',trace)
 console.log('groups',cases.length,'cases',planned.length-1,'mapped',trace.length-1)

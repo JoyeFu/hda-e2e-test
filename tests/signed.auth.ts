@@ -1,9 +1,9 @@
-import { record } from "./record";
-import { widenAssistant } from "./wide";
-import { deepseek } from "./deepseek";
-import { test } from "./fixture";
+import { record } from "./support/record";
+import { widenAssistant } from "./support/wide";
+import { deepseek } from "./support/deepseek";
+import { test } from "./support/fixture";
 import { expect } from "@playwright/test";
-import { SuitePage } from "./SuitePage";
+import { SuitePage } from "./support/SuitePage";
 import fs from "node:fs";
 import path from "node:path";
 test(

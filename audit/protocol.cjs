@@ -66,7 +66,7 @@ for (const [f, n, d] of list) {
   console.log(f, Object.keys(data).length);
 }
 const rootCsv = fs
-  .readFileSync("inventory-0.2.5.csv", "utf8")
+  .readFileSync("data/inventory-0.2.5.csv", "utf8")
   .split(/\r?\n/)
   .slice(1)
   .map((x) => x.split('","'))
