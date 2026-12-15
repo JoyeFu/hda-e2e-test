@@ -17,7 +17,7 @@
 | probe/ | 宿主观察扩展 |
 | audit/ | 审计脚本、补充场景与报告模板 |
 
-修改场景后，先备份手填状态，再运行 `npm.cmd run catalog`，检查并一并提交 docs 下两份 CSV 的变更。提交前运行 `npm.cmd run check` 和 `npm.cmd run contracts`。运行环境、登录凭据、日志、录像和执行报告保留在本机。
+新增测试请参照 [新增用例规范](docs/新增用例规范.md)。修改测试或场景后运行 `npm.cmd run catalog`，检查 docs 下三份 CSV 的变化。提交前运行 `npm.cmd run check` 和 `npm.cmd run contracts`。运行环境、登录凭据、日志、录像和执行报告保留在本机。
 
 ## 在 PowerShell 运行
 
@@ -25,9 +25,9 @@
 
 - npm.cmd run check 检查 TypeScript。
 - npm.cmd run contracts 执行 191 项包级检查，含 175 项清单基线、1 项数量和唯一性、15 项配置正反例。不会触发 Webview 消息或后端操作。
-- npm.cmd test 跑 15 条真实工作台与宿主用例。npm.cmd test -- -g HOST-01 复现注册差异。
+- npm.cmd test 跑 16 条真实工作台与宿主用例。npm.cmd test -- -g HOST-01 复现注册差异。
 - npm.cmd run record 录制默认桌面套件。即使出现失败也请在命令结束后单独运行 npm.cmd run gallery，将最近一次完整 JSON 报告及录像生成回归报告.html。每次运行会刷新 run-summary.json 和 playwright-report，请先备份所需证据。不要在普通无录制运行后覆盖已归档的录像报告。
-- npm.cmd run catalog 根据 data/scenarios.psv 重建 docs/业务验收用例.csv 和 docs/覆盖映射.csv。重新生成会重置表中的手填状态，请在副本登记结果。清单序号固定对应 data/inventory-0.2.5.csv 数据行，升级时先复核行序与映射。
+- npm.cmd run catalog 读取 Playwright 用例和 data/scenarios.psv，生成自动化用例、业务验收用例和覆盖映射。按验收编号保留状态与证据。清单序号固定对应 data/inventory-0.2.5.csv 数据行，升级时先复核行序与映射。
 
 ## 一键回归并录屏
 

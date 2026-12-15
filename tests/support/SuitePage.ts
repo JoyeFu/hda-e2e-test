@@ -1,6 +1,12 @@
 import { type Page, expect } from "@playwright/test";
 export class SuitePage {
   constructor(readonly page: Page) {}
+  static async open(page: Page) {
+    const suite = new SuitePage(page);
+    await suite.tab.click();
+    await suite.ready();
+    return suite;
+  }
   get tab() {
     return this.page.getByRole("tab", {
       name: "HarmonyOS Developer Suite",

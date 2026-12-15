@@ -21,10 +21,7 @@ const base = read("data/inventory-0.2.5.csv")
   .split(/\r?\n/)
   .slice(1)
   .map((x) => x.split('","').slice(1, 3));
-const plan = read("docs/业务验收用例.csv")
-  .split(/\r?\n/)
-  .slice(1)
-  .map((x) => x.slice(1, -1).split('","'));
+const plan = require("csv-parse/sync").parse(read("docs/业务验收用例.csv")).slice(1);
 for (const arr of [cases, extra, plan])
   for (let i = arr.length - 1; i >= 0; i--)
     if (/^(LSP-|EXT-(0[5-9]|1[0-6])$)/.test(arr[i][0])) arr.splice(i, 1);
