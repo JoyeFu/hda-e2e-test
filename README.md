@@ -1,0 +1,65 @@
+# HarmonyOS Developer Suite 0.2.5 端到端回归
+
+本机使用 Windows x64、VS Code 1.149.0、Node 24、DevEco Studio 6.1.1.300。独立配置加载本机插件，不修改源码或添加标识。只在 HOST 用例加载独立的 probe 观察扩展，读取命令与配置，仅采集 harmonybot 命名空间。其余用例通过真实工作台与嵌套 Webview 的可访问名称交互。
+
+## 在 PowerShell 运行
+
+首次在新机器执行 npm.cmd ci 和 .\setup.ps1。本机已安装。CODE_EXE、EXT_PATH、DEVECO_HOME 可指定 VS Code、插件和 DevEco 根目录。录制依赖 PATH 中的 FFmpeg、微软雅黑字体及可交互桌面。
+
+- npm.cmd run check 检查 TypeScript。
+- npm.cmd run contracts 执行 191 项包级检查，含 175 项清单基线、1 项数量和唯一性、15 项配置正反例。不会触发 Webview 消息或后端操作。
+- npm.cmd test 跑 15 条真实工作台与宿主用例。npm.cmd test -- -g HOST-01 复现注册差异。
+- npm.cmd run record 录制默认桌面套件。即使出现失败也请在命令结束后单独运行 npm.cmd run gallery，将最近一次完整 JSON 报告及录像生成回归报告.html。每次运行会刷新 run-summary.json 和 playwright-report，请先备份所需证据。不要在普通无录制运行后覆盖已归档的录像报告。
+- npm.cmd run catalog 根据 scenarios.psv 重建业务验收用例.csv 和覆盖映射.csv。重新生成会重置表中的手填状态，请在副本登记结果。清单序号固定对应 inventory-0.2.5.csv 数据行，升级时先复核行序与映射。
+
+## 一键回归并录屏
+
+在工程根目录执行 **npm.cmd run record:all**。Windows 需可交互桌面、Edge、FFmpeg 和 Playwright 录制依赖。首次安装后若缺少 WebM 编码器，执行 npx.cmd playwright install ffmpeg。
+
+- 默认运行类型检查、静态契约、协议扫描、登录桥接自检、非 LSP 桌面用例、登录后 UI、编辑器引用、DeepSeek 双模型回显以及离线 Webview 套件。默认包含两条真实模型请求，按服务商计费。使用 npm.cmd run record:all -- --no-live 跳过真实模型回显。
+- 优先复用独立测试账号。登录态过期时正常全量运行会进入授权流程，需要时请在独立窗口完成验证码或授权。账号、授权、密钥表单等敏感阶段不录制。离线 Webview 使用虚拟数据，包含模拟登录和设置界面。静态任务只记录结果。
+- 每批结果位于 record-results/all-时间戳/，时间戳使用 UTC。打开该批的 index.html 搜索用例、筛选失败或缺录像项并播放。桌面视频为 MP4，离线视频为 WebM。迁移报告时保留 videos 子目录。原始工作台可能包含通知，分享前请审查。
+- 用例失败仍会继续后续套件，失败或录像缺失时返回非零退出码。当前命令只运行已实现的自动化用例，不自动执行人工验收清单，不启动云端签名或发布。
+- npm.cmd run record:all -- --smoke 仅抽查录制链路。选取 UI-01、登录态复用、文件引用、W05、W15、W33，包含已知失败样例，不调用真实模型。不要并行启动多个登录态测试。
+
+## 当前验收范围
+
+按用户要求排除语言服务。默认桌面套件、审计、静态检查和验收报告不包含 ArkTS 语言服务、JSON Schema、语法或片段检查。保留的语言专项脚本需另行显式触发。仍然使用 .ets 作为附件和选区样本，检查的是助手接收上下文。DevEco 作为构建工具的配置入口仍在业务范围。
+
+- npm.cmd run audit 依次执行类型检查、静态检查、四向协议盘点、桌面、登录态、引用与离线界面检查，并汇总 audit/report/index.html。按结果返回非零状态。审计不发起模型请求、真实云测、签名或上架。先准备好测试用户的持久化登录和模型配置。
+- npm.cmd run test:reuse 复用登录态检查向导、输入、模式列表、模型设置及表单取消。使用此前配置的两种 DeepSeek Flash 模型。
+- npm.cmd run test:context 在真实工作台右键添加文件和选区，通过临时消息监听核对路径及界面可见结果，不向模型发送文件。
+- npm.cmd run test:webview 在本机无头 Edge 中载入插件原始 main.js 和 index.css，拦截页面网络，模拟宿主与会话消息，运行 72 个离线用例。使用合成账号及虚拟模型配置，离线结果不能代表真实 API 可用。
+- npm.cmd run audit:protocol 解析安装包四个方向的 TypeScript 消息联合体，按 type 或 cmd 去重。字段列表不展开嵌套类型，不将一个顶层帧算成一个完整业务功能。
+- npm.cmd run audit:report 根据最近一轮审计的本地结果生成报告，需保留原始附件。node audit/validate.cjs 在 Edge 中检查表格数量、筛选及搜索。既往录像批次和根目录的原始清单保留作参考。
+- 业务验收表包含原 52 组非语言服务流程的 114 条正反向步骤及 18 条新增检查，共 132 条。执行场景、关联用例和主流程验收状态分开记录。完整闭环需要工程、服务和设备三侧的证据，不能按 UI 回放通过数折算。
+
+配置目录、扩展目录与样本目录按用例分离。仅样本配置关闭工作区信任提示。脚本结束仅清理命令行精确匹配本次样本目录的残留 Harmony ACP 进程。用户级 Agent 状态仍可能共享。录像仅包含工作台，系统原生窗口与音频不在录像中。record-results 下含原始帧、日志和样本，请勿分享整个目录。真实账号请使用独立系统用户并关闭敏感阶段录制。
+
+## 单账号登录后回归
+
+在本机终端进入工程目录，执行 npm.cmd run auth:configure，按提示输入有权使用的华为测试账号和密码。密码输入不回显。Windows PowerShell Export-Clixml 使用当前 Windows 用户和计算机保护密码，用户名在 XML 中可读。凭据位于 %LOCALAPPDATA%\HarmonySuiteE2E\login.xml，请勿分享。建议用独立的低权限测试账号。不要在聊天或命令行参数里提供密码。
+
+执行 npm.cmd run test:authenticated。这个命令会复用 .runtime/auth/profile 中的插件登录态，未登录才尝试一次授权。更换测试账号前先在独立测试插件里退出旧账号，仅更改凭据不会切换现有会话。未配置凭据时可以直接手动登录。测试启动独立 Edge，验证插件授权地址、客户端、权限范围、回调及应用名称后尝试填写并点击“授权并登录”。该按钮涉及关联账号、头像昵称以及 AG Connect 应用开发调试权限。请只在同意授权时运行。验证码、二次确认、隐私协议或表单变化由用户在窗口中处理，最长等待 5 分钟。若插件状态未恢复，先检查浏览器及插件窗口。不会自动重复提交。
+
+账号菜单出现退出登录后才执行登录后工具栏、日志菜单检查。未配置模型请求、云测、签名或发布任务。登录套件独立运行，关闭截图、录像、重试和跟踪。默认 npm test 仍跑原来的独立未登录及宿主用例。系统默认浏览器不会被修改。请勿并发运行登录套件，避免同一回调端口和用户目录冲突。
+
+- npm.cmd run auth:check 只报告插件登录状态。命令执行成功不代表账号已登录。
+- npm.cmd run auth:preview 从未登录页打开真实授权页面，核对表单，不读密码、不提交。
+- npm.cmd run auth:selftest 使用临时虚拟账号验证本地存取、离线表单和授权地址校验。
+- npm.cmd run login 仅登录并验证账号菜单。
+- 如需取消自动填写，请删除上述专用 login.xml 文件。删除文件不会撤销已授予的权限或清除插件登录态。
+
+### 未配置模型时的验证
+
+npm.cmd run test:reuse 使用持久化的独立测试配置。若未登录则直接失败，不填写凭据。已登录且出现「未配置模型」时，检查首次向导、去配置按钮、模型和添加入口，切换关联应用、基础配置，再返回模型页。此路径不执行会话工具栏或日志菜单检查。模型就绪后改走账号菜单与工具栏分支。test:authenticated 也会根据界面选择分支。两种命令均不会自动选择模型、填写模型密钥或发送提示词。
+
+### DeepSeek Flash 真实回显
+
+使用独立测试用户配置中已有的模型，运行 npm.cmd run test:deepseek。需要录制聊天区域时运行 npm.cmd run record:deepseek，原始工作台录像在 .runtime/auth/deepseek.mp4。每轮会向 DeepSeek 发送两次简短的真实请求，可能产生费用。默认 npm test 不执行这些请求。登录、模型表单不录制。工作台录像可能显示其他通知，分享前请审阅。
+
+配置前提为有效登录态、已启用的 DeepSeek 供应商 deepseek/deepseek-flash、名为 DeepSeek Flash E2E 的自定义 OpenAI 兼容模型（https://api.deepseek.com，deepseek-flash）。仅在插件设置中管理密钥，勿写入源码、报告或命令行。轮换时更新两处。没有设置模型时先通过插件模型设置配置。
+
+用例在独立样本工程内使用手动审批，新建会话后确认模型选择和回复区的完整随机回显。第二次新建会话，验证上一轮回复已清空再切换自定义模型。结束时选择供应商 Flash 并恢复测试前审批模式。不判定其他模式的代码生成能力。2026-12-14 首次实测及重启复跑均通过。
+
+

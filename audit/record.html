@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>鸿蒙助手 · 全量回归录像</title>
+<style>
+body{font:15px/1.65 "Microsoft YaHei",sans-serif;color:#19374c;background:#f3f7fa;margin:3vw}h1{font-size:25px}main{display:grid;grid-template-columns:minmax(320px,34%) 1fr;gap:18px}article,button,select,input{font:inherit;background:white;border:1px solid #cfdee7;padding:10px;border-radius:9px}article{position:sticky;top:10px;align-self:start}nav button{display:block;width:100%;text-align:left;margin:5px 0;cursor:pointer;color:inherit}button.active{background:#e3f5ff;border-color:#167590}button.fail{color:#aa331f}video{width:100%;max-height:68vh;background:#17293c}small{color:#496779}header{margin-bottom:14px}h2{font-size:18px} @media(max-width:840px){main{display:flex;flex-direction:column-reverse}article{position:static;align-self:stretch}}
+</style>
+<h1>HarmonyOS Developer Suite · 回归录像</h1><div id="stats"></div><small id="note"></small>
+<header><select aria-label="状态"><option>全部</option><option>未通过</option><option>缺录像</option><option>VS Code</option><option>登录态</option><option>离线界面</option><option>无画面检查</option></select> <input type=search placeholder="搜索用例或编号"></header>
+<main><nav></nav><article><h2></h2><p></p><video controls playsinline></video></article></main>
+<script>
+const data=/*DATA*/,q=s=>document.querySelector(s),rows=data.rows
+q('#stats').textContent=(data.smoke?'录制链路抽查':data.live?'全量回归':'跳过真实模型')+' · '+rows.filter(x=>x.clip).length+' 段录像 · '+rows.filter(x=>!x.pass).length+' 项未通过 · '+rows.filter(x=>x.missing).length+' 项缺录像'
+q('#note').textContent=data.batch+'　静态检查按任务汇总。离线界面使用模拟宿主，登录验证和敏感设置页不录制。'
+function select(x,b){
+ document.querySelectorAll('button').forEach(k=>k.classList.toggle('active',k===b))
+ q('h2').textContent=x.id+'　'+x.name
+ q('p').textContent=x.group+' · '+(x.pass?'通过':'未通过')+(x.clip?'':x.missing?' · 未生成可用录像':' · 无界面')
+ const v=q('video');v.pause();v.hidden=!x.clip;if(x.clip)v.src=x.clip;else v.removeAttribute('src')
+}
+function render(){
+ const nav=q('nav'),filter=q('select').value,term=q('input').value.toLowerCase()
+ nav.replaceChildren()
+ for(const x of rows){
+ if(!(filter==='全部'||filter===x.group||filter==='未通过'&&!x.pass||filter==='缺录像'&&x.missing)||!(x.id+x.name).toLowerCase().includes(term))continue
+ const b=document.createElement('button');b.textContent=(x.pass?'通过':'未通过')+'　'+x.id+' '+x.name;b.classList.toggle('fail',!x.pass);b.onclick=()=>select(x,b);nav.append(b)
+ }
+ q('article').hidden=!nav.firstChild;q('video').pause();(nav.querySelector('.fail')||nav.firstChild)?.click()
+}
+q('input').oninput=render;q('select').onchange=render;render()
+</script></html>

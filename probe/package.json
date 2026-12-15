@@ -1,0 +1,1 @@
+{"name":"suite-observer","publisher":"localtest","version":"1.0.0","engines":{"vscode":"^1.91.0"},"activationEvents":["onStartupFinished"],"main":"./index.js"}

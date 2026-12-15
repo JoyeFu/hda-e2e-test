@@ -1,0 +1,20 @@
+node_modules/
+test-results/
+playwright-report/
+.runtime/
+record-results/
+*.log
+run-summary.json
+
+# Local reports and audit evidence
+/回归报告.html
+/audit/report/
+/audit/*.json
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+login.xml
+*.tsbuildinfo

@@ -1,0 +1,38 @@
+{
+  "name": "harmonyos-developersuite-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "inventory": "node inventory.cjs",
+    "check": "tsc --noEmit",
+    "record": "set RECORD=1&& playwright test",
+    "contracts": "node --test --test-reporter=spec contracts.cjs",
+    "gallery": "node gallery.cjs",
+    "catalog": "node catalog.cjs",
+    "auth:configure": "powershell.exe -NoProfile -File auth/configure.ps1",
+    "login": "node auth/start.cjs login",
+    "auth:check": "node auth/start.cjs check",
+    "auth:selftest": "node auth/start.cjs selftest",
+    "test:authenticated": "node auth/start.cjs test",
+    "auth:preview": "node auth/start.cjs preview",
+    "test:reuse": "node auth/start.cjs reuse",
+    "test:deepseek": "node auth/start.cjs models",
+    "record:deepseek": "set CHAT_VIDEO=1&& node auth/start.cjs models",
+    "test:context": "node auth/start.cjs context",
+    "test:webview": "node audit/web.cjs",
+    "audit:protocol": "node audit/protocol.cjs",
+    "audit": "node audit/run.cjs",
+    "audit:report": "node audit/report.cjs",
+    "test:lsp": "set LSP_ONLY=1&& playwright test",
+    "record:all": "node audit/record-all.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "prettier": "^3.10.3",
+    "ts-api": "npm:typescript@^5.9.3",
+    "typescript": "^7.0.2"
+  }
+}

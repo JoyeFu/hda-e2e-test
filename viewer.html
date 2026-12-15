@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HarmonyOS Developer Suite · 桌面回归</title>
+<style>
+body{font:15px/1.6 "Microsoft YaHei",sans-serif;margin:3vw;color:#162f43;background:#f4f7fa}h1{font-size:25px;margin:0}small{color:#476379}main{display:grid;grid-template-columns:minmax(310px,32%) 1fr;gap:18px;margin-top:20px}button,article{background:white;border:1px solid #dfe6ec;border-radius:10px;padding:14px}button{display:block;width:100%;text-align:left;margin-bottom:5px;cursor:pointer;color:inherit}button[aria-current=true]{background:#dbeeff;border-color:#2362a0}b{color:#05755d}.bad,pre{color:#ad3016}video{width:100%;max-height:63vh;background:#172637}article{position:sticky;top:12px;align-self:start}h2{font-size:18px;margin:0}pre{white-space:pre-wrap;overflow-wrap:anywhere} @media(max-width:840px){main{display:flex;flex-direction:column-reverse}article{position:static;width:100%;box-sizing:border-box}}
+</style>
+<small>VS CODE 1.149.0　/　WINDOWS X64　/　插件 0.2.5</small>
+<h1>HarmonyOS Developer Suite 桌面回归</h1>
+<div id="stats"></div>
+<main><nav></nav><article><h2></h2><p></p><video controls playsinline></video><pre></pre><small>画面来自独立工作台，不含系统窗口或按键叠层。宿主数据由独立观察扩展读取。未登录、未发送模型请求或提交云端任务。</small></article></main>
+<script>
+const data=/*DATA*/;
+const q=s=>document.querySelector(s)
+const passed=data.filter(x=>x.pass).length
+q('#stats').textContent=data.length+' 条测试　·　'+passed+' 通过　·　'+(data.length-passed)+' 未通过　·　点击用例查看验证内容及录像'
+function show(i){
+ const x=data[i]
+ document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i))
+ q('h2').textContent=x.title
+ q('p').textContent=x.detail+'　执行用时 '+x.time+' 秒'
+ q('pre').textContent=(x.missing.length?'未注册命令　'+x.missing.join(', ')+'\n':'')+(x.error||'')
+ q('video').hidden=!x.video
+ if(x.video)q('video').src='data:video/mp4;base64,'+x.video
+}
+data.forEach((x,i)=>{let b=document.createElement('button'),tag=document.createElement('b');tag.textContent=x.pass?'通过　':'未通过　';if(!x.pass)tag.className='bad';b.append(tag,x.title);b.onclick=()=>show(i);q('nav').append(b)})
+show(Math.max(0,data.findIndex(x=>!x.pass)))
+</script></html>
