@@ -1,3 +1,5 @@
+const outputs = require("../scripts/artifacts.cjs");
+outputs.prepare();
 const { chromium } = require("playwright"),
   assert = require("node:assert/strict"),
   path = require("node:path");
@@ -10,8 +12,7 @@ const { chromium } = require("playwright"),
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(
-      require("node:url").pathToFileURL(path.resolve("audit/report/index.html"))
-        .href,
+      require("node:url").pathToFileURL(path.resolve(outputs.auditIndex)).href,
     );
     assert.equal(await page.locator("nav button").count(), 7);
     await page.locator("select").selectOption({ label: "全部" });

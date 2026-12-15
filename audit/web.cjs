@@ -1,3 +1,5 @@
+const outputs = require("../scripts/artifacts.cjs");
+outputs.prepare();
 const { chromium } = require("playwright");
 const { expect } = require("@playwright/test");
 const assert = require("node:assert/strict");
@@ -1091,10 +1093,11 @@ async function run() {
   } finally {
     await browser.close();
     fs.writeFileSync(
-      process.env.SUITE_WEB_JSON || "audit/web-results.json",
+      process.env.SUITE_WEB_JSON || outputs.audit + "/web-results.json",
       JSON.stringify(results, null, 2),
     );
   }
+  outputs.updateIndex();
   if (results.some((x) => !x.pass)) process.exitCode = 1;
 }
 run().catch((e) => {

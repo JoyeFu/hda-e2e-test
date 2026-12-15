@@ -10,7 +10,7 @@ test(
     const script = String.raw`
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
-$sample=Join-Path $PWD 'test-results\123\UI test\runtime\sample'
+$sample=Join-Path $PWD 'artifacts\results\desktop\123\UI test\runtime\sample'
 $legacy=Join-Path $env:TEMP 'suite-e2e-ScCcFW\sample'
 $script:stopped=@{}
 $created=Get-Date
@@ -27,8 +27,8 @@ function Get-CimInstance {
     New-Agent 4 'D:\work\real-project'
     New-Agent 5 $sample 100 'other'
     New-Agent 6 ($sample+'-other')
-    New-Agent 7 (Join-Path $PWD '.runtime\auth\results\case\runtime\sample')
-    New-Agent 8 (Join-Path $PWD 'record-results\456\case\runtime\sample')
+    New-Agent 7 (Join-Path $PWD 'artifacts\results\auth\work\case\runtime\sample')
+    New-Agent 8 (Join-Path $PWD 'artifacts\recordings\456\case\runtime\sample')
   ) | Where-Object { !$stopped.ContainsKey($_.ProcessId) }
 }
 function Get-Process {

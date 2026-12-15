@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+const outputs = require("./scripts/artifacts.cjs");
 export default defineConfig({
   testDir: "./tests",
   workers: 1,
@@ -16,16 +17,17 @@ export default defineConfig({
   expect: { timeout: 7000 },
   reporter: [
     ["list"],
-    ["json", { outputFile: "artifacts/reports/run-summary.json" }],
-    ["html", { open: "never" }],
+    ["json", { outputFile: outputs.summary }],
+    ["html", { open: "never", outputFolder: outputs.playwright }],
+    ["./scripts/report-index.cjs"],
   ],
   outputDir:
     process.env.RECORD === "1"
-      ? "record-results/" + String(Date.now())
-      : "test-results/" + String(Date.now()),
+      ? outputs.recordings + "/" + Date.now()
+      : outputs.desktop + "/" + Date.now(),
   preserveOutput: process.env.SUITE_VIDEO_DIR
     ? "never"
-    : process.env.RECORD === "1"
+    : process.env.RECORD === "1" || process.env.SUITE_AUDIT === "1"
       ? "always"
       : "failures-only",
 });

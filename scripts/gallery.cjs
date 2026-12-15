@@ -1,7 +1,7 @@
+const outputs = require("./artifacts.cjs");
+outputs.prepare();
 const fs = require("node:fs");
-const report = JSON.parse(
-  fs.readFileSync("artifacts/reports/run-summary.json", "utf8"),
-);
+const report = JSON.parse(fs.readFileSync(outputs.summary, "utf8"));
 const versions = new Set();
 const rows = [];
 function* suites(root) {
@@ -58,7 +58,7 @@ const count = rows.filter((x) => x.pass).length;
 console.log(count, rows.length, rows.filter((x) => x.video).length);
 const template = fs.readFileSync("scripts/viewer.html", "utf8");
 fs.writeFileSync(
-  "artifacts/reports/回归报告.html",
+  outputs.gallery,
   template
     .replace(
       "{{VERSION}}",
@@ -66,3 +66,5 @@ fs.writeFileSync(
     )
     .replace("/*DATA*/", () => JSON.stringify(rows).replaceAll("<", "\\u003c")),
 );
+
+outputs.updateIndex();

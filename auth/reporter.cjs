@@ -1,3 +1,4 @@
+const outputs = require("../scripts/artifacts.cjs");
 const fs = require("node:fs");
 const path = require("node:path");
 // Keep only case metadata. Raw Playwright errors may contain account details.
@@ -20,8 +21,9 @@ module.exports = class AuthReporter {
     console.log("AUTH_RESULTS " + JSON.stringify(summary));
     const dest =
       process.env.SUITE_AUTH_JSON ||
-      path.resolve(".runtime/auth", process.env.SUITE_AUTH_MODE + ".json");
+      path.resolve(outputs.auth, process.env.SUITE_AUTH_MODE + ".json");
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, JSON.stringify(summary, null, 2));
+    outputs.updateIndex();
   }
 };

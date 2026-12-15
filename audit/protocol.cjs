@@ -1,3 +1,5 @@
+const outputs = require("../scripts/artifacts.cjs");
+outputs.prepare();
 const ts = require("ts-api"),
   fs = require("fs"),
   path = require("path");
@@ -72,4 +74,9 @@ console.log(
   "仅见于旧清单",
   rootCsv.filter((t) => !(t in report.webviewToHost)),
 );
-fs.writeFileSync("audit/protocol.json", JSON.stringify(report, null, 2));
+fs.writeFileSync(
+  outputs.audit + "/protocol.json",
+  JSON.stringify(report, null, 2),
+);
+
+outputs.updateIndex();

@@ -1,3 +1,5 @@
+const outputs = require("../scripts/artifacts.cjs");
+outputs.prepare();
 const fs = require("fs"),
   path = require("path");
 const read = (f) =>
@@ -6,13 +8,13 @@ const read = (f) =>
     .replace(/^\uFEFF/, "")
     .trim();
 const readLog = (name) => {
-  const file = "artifacts/logs/audit/" + name + ".log";
+  const file = outputs.auditLogs + "/" + name + ".log";
   return read(fs.existsSync(file) ? file : "audit/" + name + ".log");
 };
 const json = (f) => JSON.parse(read(f));
-const desktop = json("audit/desktop-final.json"),
-  web = json("audit/web-results.json"),
-  wire = json("audit/protocol.json");
+const desktop = json(outputs.audit + "/desktop-final.json"),
+  web = json(outputs.audit + "/web-results.json"),
+  wire = json(outputs.audit + "/protocol.json");
 const cases = read("data/scenarios.psv")
   .split(/\r?\n/)
   .slice(1)
@@ -35,7 +37,7 @@ for (const row of plan)
   row[2] = [
     ...new Set(row[2].split(" / ").filter((n) => !n.startsWith("arkts."))),
   ].join(" / ");
-const out = "audit/report";
+const out = outputs.auditReport;
 fs.mkdirSync(out, { recursive: true });
 const csv = (name, rows) =>
   fs.writeFileSync(
@@ -337,3 +339,5 @@ fs.writeFileSync(
     JSON.stringify({ summary, tabs }).replaceAll("<", "\\u003c"),
   ),
 );
+
+outputs.updateIndex();

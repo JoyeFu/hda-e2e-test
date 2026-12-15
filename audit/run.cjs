@@ -1,9 +1,11 @@
+const outputs = require("../scripts/artifacts.cjs");
+outputs.prepare();
 const fs = require("fs"),
   path = require("path"),
   { spawnSync } = require("child_process");
 process.chdir(path.resolve(__dirname, ".."));
 const cli = "node_modules/@playwright/test/cli.js";
-const logDir = "artifacts/logs/audit";
+const logDir = outputs.auditLogs;
 fs.mkdirSync(logDir, { recursive: true });
 let failed = false;
 function run(name, args, env = {}, artifact) {
@@ -17,6 +19,7 @@ function run(name, args, env = {}, artifact) {
       ...process.env,
       LSP_ONLY: "0",
       RECORD: "0",
+      SUITE_VIDEO_DIR: "",
       CHAT_VIDEO: "0",
       ...env,
     },
@@ -30,18 +33,25 @@ function run(name, args, env = {}, artifact) {
     throw Error("缺少本次运行证据 " + artifact);
 }
 run("typecheck", ["node_modules/typescript/bin/tsc", "--noEmit"]);
-run("contracts", ["--test", "--test-reporter=spec", "tests/contracts/contracts.cjs"]);
-run("protocol", ["audit/protocol.cjs"], {}, "audit/protocol.json");
+run("contracts", [
+  "--test",
+  "--test-reporter=spec",
+  "tests/contracts/contracts.cjs",
+]);
+run("protocol", ["audit/protocol.cjs"], {}, outputs.audit + "/protocol.json");
 run(
   "desktop-final",
   [cli, "test", "--reporter=list,json"],
-  { PLAYWRIGHT_JSON_OUTPUT_NAME: "audit/desktop-final.json" },
-  "audit/desktop-final.json",
+  {
+    SUITE_AUDIT: "1",
+    PLAYWRIGHT_JSON_OUTPUT_NAME: outputs.audit + "/desktop-final.json",
+  },
+  outputs.audit + "/desktop-final.json",
 );
 run("reuse4", ["auth/start.cjs", "reuse"]);
 run("context2", ["auth/start.cjs", "context"]);
-run("web-final", ["audit/web.cjs"], {}, "audit/web-results.json");
-run("report", ["audit/report.cjs"], {}, "audit/report/index.html");
+run("web-final", ["audit/web.cjs"], {}, outputs.audit + "/web-results.json");
+run("report", ["audit/report.cjs"], {}, outputs.auditIndex);
 run("validate", ["audit/validate.cjs"]);
-console.log("audit/report/index.html");
+console.log(outputs.auditIndex);
 if (failed) process.exitCode = 1;

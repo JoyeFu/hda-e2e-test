@@ -1,3 +1,4 @@
+const outputs = require("../scripts/artifacts.cjs");
 const fs = require("node:fs"),
   path = require("node:path"),
   crypto = require("node:crypto");
@@ -214,7 +215,7 @@ async function main() {
     process.env.SUITE_RECORD_AUTH === "1" &&
     ["reuse", "context"].includes(mode)
   ) {
-    env.SUITE_VIDEO_DIR = path.resolve("record-results", "auth-" + Date.now());
+    env.SUITE_VIDEO_DIR = path.resolve(outputs.recordings, "auth-" + Date.now());
     fs.mkdirSync(env.SUITE_VIDEO_DIR, { recursive: true });
     console.log("登录态用例录像目录", env.SUITE_VIDEO_DIR);
   }

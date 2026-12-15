@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "cleanup:agents": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File cleanup.ps1",
+    "reports": "node scripts/artifacts.cjs",
     "test": "playwright test",
     "plugin:info": "node scripts/extension.cjs",
     "inventory": "node scripts/inventory.cjs",

@@ -96,7 +96,9 @@ export async function deepseek(p: Page, info: TestInfo) {
   } finally {
     if (finish) {
       await finish();
-      const out = path.resolve(".runtime/auth/deepseek.mp4");
+      const { recordings } = require("../../scripts/artifacts.cjs");
+      fs.mkdirSync(recordings, { recursive: true });
+      const out = path.join(recordings, "deepseek.mp4");
       fs.copyFileSync(info.outputPath(info.title.split(" ")[0] + ".mp4"), out);
     }
     await choose(provider);

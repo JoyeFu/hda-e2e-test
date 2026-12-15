@@ -3,7 +3,7 @@ param([string]$Sample)
 $ErrorActionPreference = 'Stop'
 $project = [regex]::Escape($PSScriptRoot)
 $tempRoot = [regex]::Escape([IO.Path]::GetTempPath().TrimEnd('\'))
-$projectSample = '^' + $project + '\\(?:(?:test-results|record-results)\\\d+|\.runtime\\auth\\results)\\[^\\]+\\runtime\\sample$'
+$projectSample = '^' + $project + '\\(?:(?:artifacts\\results\\desktop|artifacts\\recordings|test-results|record-results)\\\d+|artifacts\\results\\auth\\work|\.runtime\\auth\\results)\\[^\\]+\\runtime\\sample$'
 $legacySample = '^' + $tempRoot + '\\suite-e2e-[a-z0-9]{6}\\sample$'
 
 if ($Sample) {

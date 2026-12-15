@@ -28,6 +28,7 @@ npm.cmd run contracts
 
 ```text
 harmonyos-developersuite-e2e/
+├── artifacts/                本地运行产物，打开 index.html 查看
 ├── tests/                    按测试职责归类
 │   ├── desktop/              工作台与未登录界面
 │   │   ├── suite.spec.ts     助手侧栏与工具栏
@@ -79,20 +80,30 @@ harmonyos-developersuite-e2e/
 
 [测试方案](docs/测试方案.md) 说明验收范围。[自动化用例](docs/自动化用例.csv)、[业务验收用例](docs/业务验收用例.csv) 和 [覆盖映射](docs/覆盖映射.csv) 由 catalog 生成，随代码提交。
 
-### 本地运行产物
+### 查看测试结果
 
-| 路径 | 内容与生成方式 |
+**打开 [artifacts/index.html](artifacts/index.html)**，根据报告名称和更新时间选择要查看的内容。首次检出还没有报告时，运行 `npm.cmd run reports` 创建导航页。此命令也可在手动移动报告后刷新入口，不会执行测试。
+
+| 想看什么 | 在导航页选择 |
 | --- | --- |
-| `artifacts/logs/` | 手动保存的终端输出和历史根目录日志 |
-| `artifacts/logs/audit/` | npm.cmd run audit 按阶段写入的日志，同名文件会被覆盖 |
-| `artifacts/reports/` | 默认 Playwright 报告器写入 run-summary.json，gallery 读取它并生成回归报告.html |
-| `playwright-report/` | Playwright 自带的 HTML 报告 |
-| `test-results/` | 按执行时间分隔的测试附件和失败现场 |
-| `record-results/` | 桌面录像及 record:all 批次报告 |
-| `audit/*.json`、`audit/report/` | 审计原始数据和汇总报告 |
-| `.runtime/`、`node_modules/` | 本机运行环境、登录配置和依赖 |
+| 最近一次桌面测试的通过、失败和断言 | 最近一次桌面测试 |
+| 多套测试的汇总结果及功能覆盖 | 综合审计 |
+| 桌面录像和步骤说明 | 桌面录像回放 |
+| 批量录制的视频和分项结果 | 最近一批综合录像 |
+| 查找单个视频、排查失败原因 | 全部录像、原始结果、运行日志 |
 
-这些路径由 Git 忽略。普通测试默认向终端输出，手动保存日志时请指定目录。PowerShell 示例：
+所有执行产物都在 artifacts/，各报告按自己的生成时间更新，可能来自不同批次。
+
+```text
+artifacts/
+├── index.html     统一入口
+├── reports/       Playwright、综合审计和桌面录像回放报告
+├── recordings/    按批次保存的录像、原始帧和批次报告
+├── results/       JSON 摘要、桌面附件、登录态结果和审计数据
+└── logs/          手动保存的终端输出和审计阶段日志
+```
+
+本目录由 Git 忽略，可能包含本机路径、截图、配置和测试样本，分享前只选取需要的脱敏报告。.runtime/ 仅用于运行环境与持久化登录配置。普通测试默认向终端输出，手动保存日志时请指定目录。PowerShell 示例：
 
 ```powershell
 New-Item -ItemType Directory -Force artifacts/logs | Out-Null
@@ -115,7 +126,7 @@ npm.cmd test -- -g "UI-05 " 2>&1 | Tee-Object -FilePath "artifacts/logs/ui-05-$(
 - npm.cmd run test:unit 验证插件版本选择逻辑，使用模拟安装目录，无需启动 VS Code。
 - npm.cmd run contracts 执行 191 项包级检查，含 175 项清单基线、1 项数量和唯一性、15 项配置正反例。不会触发 Webview 消息或后端操作。
 - npm.cmd test 跑 16 条真实工作台与宿主用例。npm.cmd test -- -g HOST-01 复现注册差异。
-- npm.cmd run record 录制默认桌面套件。即使出现失败也请在命令结束后单独运行 npm.cmd run gallery，将最近一次完整 JSON 报告及录像生成 `artifacts/reports/回归报告.html`。默认运行会刷新 `artifacts/reports/run-summary.json` 和 `playwright-report/`，请先备份所需证据。不要在普通无录制运行后覆盖已归档的录像报告。
+- npm.cmd run record 录制默认桌面套件。即使出现失败也请在命令结束后单独运行 npm.cmd run gallery，将最近一次完整 JSON 报告及录像生成 `artifacts/reports/回归报告.html`。默认运行会刷新 `artifacts/results/run-summary.json` 和 `artifacts/reports/playwright/`，请先备份所需证据。不要在普通无录制运行后覆盖已归档的录像报告。
 - npm.cmd run catalog 读取 Playwright 用例和 data/scenarios.psv，生成自动化用例、业务验收用例和覆盖映射。按验收编号保留状态与证据。清单序号固定对应 data/inventory-0.2.5.csv 数据行，升级时先复核行序与映射。
 
 ## 一键回归并录屏
@@ -124,7 +135,7 @@ npm.cmd test -- -g "UI-05 " 2>&1 | Tee-Object -FilePath "artifacts/logs/ui-05-$(
 
 - 默认运行类型检查、静态契约、协议扫描、登录桥接自检、非 LSP 桌面用例、登录后 UI、编辑器引用、DeepSeek 双模型回显以及离线 Webview 套件。默认包含两条真实模型请求，按服务商计费。使用 npm.cmd run record:all -- --no-live 跳过真实模型回显。
 - 优先复用独立测试账号。登录态过期时正常全量运行会进入授权流程，需要时请在独立窗口完成验证码或授权。账号、授权、密钥表单等敏感阶段不录制。离线 Webview 使用虚拟数据，包含模拟登录和设置界面。静态任务只记录结果。
-- 每批结果位于 record-results/all-时间戳/，时间戳使用 UTC。打开该批的 index.html 搜索用例、筛选失败或缺录像项并播放。桌面视频为 MP4，离线视频为 WebM。迁移报告时保留 videos 子目录。原始工作台可能包含通知，分享前请审查。
+- 每批结果位于 artifacts/recordings/all-时间戳/，时间戳使用 UTC。打开该批的 index.html 搜索用例、筛选失败或缺录像项并播放。桌面视频为 MP4，离线视频为 WebM。迁移报告时保留 videos 子目录。原始工作台可能包含通知，分享前请审查。
 - 用例失败仍会继续后续套件，失败或录像缺失时返回非零退出码。当前命令只运行已实现的自动化用例，不自动执行人工验收清单，不启动云端签名或发布。
 - npm.cmd run record:all -- --smoke 仅抽查录制链路。选取 UI-01、登录态复用、文件引用、W05、W15、W33，包含已知失败样例，不调用真实模型。不要并行启动多个登录态测试。
 
@@ -132,7 +143,7 @@ npm.cmd test -- -g "UI-05 " 2>&1 | Tee-Object -FilePath "artifacts/logs/ui-05-$(
 
 按用户要求排除语言服务。默认桌面套件、审计、静态检查和验收报告不包含 ArkTS 语言服务、JSON Schema、语法或片段检查。保留的语言专项脚本需另行显式触发。仍然使用 .ets 作为附件和选区样本，检查的是助手接收上下文。DevEco 作为构建工具的配置入口仍在业务范围。
 
-- npm.cmd run audit 依次执行类型检查、静态检查、四向协议盘点、桌面、登录态、引用与离线界面检查，并汇总 audit/report/index.html。按结果返回非零状态。审计不发起模型请求、真实云测、签名或上架。先准备好测试用户的持久化登录和模型配置。
+- npm.cmd run audit 依次执行类型检查、静态检查、四向协议盘点、桌面、登录态、引用与离线界面检查，并汇总 artifacts/reports/audit/index.html。按结果返回非零状态。审计不发起模型请求、真实云测、签名或上架。先准备好测试用户的持久化登录和模型配置。
 - npm.cmd run test:reuse 复用登录态检查向导、输入、模式列表、模型设置及表单取消。使用此前配置的两种 DeepSeek Flash 模型。
 - npm.cmd run test:context 在真实工作台右键添加文件和选区，通过临时消息监听核对路径及界面可见结果，不向模型发送文件。
 - npm.cmd run test:webview 在本机无头 Edge 中载入插件原始 main.js 和 index.css，拦截页面网络，模拟宿主与会话消息，运行 72 个离线用例。使用合成账号及虚拟模型配置，离线结果不能代表真实 API 可用。
@@ -140,7 +151,7 @@ npm.cmd test -- -g "UI-05 " 2>&1 | Tee-Object -FilePath "artifacts/logs/ui-05-$(
 - npm.cmd run audit:report 根据最近一轮审计的本地结果生成报告，需保留原始附件。node audit/validate.cjs 在 Edge 中检查表格数量、筛选及搜索。既往录像批次和data/ 下的原始清单保留作参考。
 - 业务验收表包含原 52 组非语言服务流程的 114 条正反向步骤及 18 条新增检查，共 132 条。执行场景、关联用例和主流程验收状态分开记录。完整闭环需要工程、服务和设备三侧的证据，不能按 UI 回放通过数折算。
 
-配置目录、扩展目录与样本目录按用例分离。仅样本配置关闭工作区信任提示。测试进程清理范围见上文。用户级 Agent 状态仍可能共享。录像仅包含工作台，系统原生窗口与音频不在录像中。record-results 下含原始帧、日志和样本，请勿分享整个目录。真实账号请使用独立系统用户并关闭敏感阶段录制。
+配置目录、扩展目录与样本目录按用例分离。仅样本配置关闭工作区信任提示。测试进程清理范围见上文。用户级 Agent 状态仍可能共享。录像仅包含工作台，系统原生窗口与音频不在录像中。artifacts/recordings 下含原始帧、日志和样本，请勿分享整个目录。真实账号请使用独立系统用户并关闭敏感阶段录制。
 
 ## 单账号登录后回归
 
@@ -162,9 +173,9 @@ npm.cmd run test:reuse -- -g "SIGNED-MODEL-02"
 npm.cmd run test:context -- -g "SIGNED-CTX-02"
 ```
 
-需要单独录制时使用 `npm.cmd run record:reuse -- -g "SIGNED-SESSION-01"` 或 `npm.cmd run record:context`，结果写入 record-results/auth-时间戳/。仅录制标记为允许的场景，在这些场景的操作断言失败时尝试保存失败截图。分享前检查画面中的通知和工程信息。
+需要单独录制时使用 `npm.cmd run record:reuse -- -g "SIGNED-SESSION-01"` 或 `npm.cmd run record:context`，结果写入 artifacts/recordings/auth-时间戳/。仅录制标记为允许的场景，在这些场景的操作断言失败时尝试保存失败截图。分享前检查画面中的通知和工程信息。
 
-每次运行更新 .runtime/auth/ 下对应模式的 JSON 摘要，包含编号、状态、来源文件和跳过原因。单条筛选也会覆盖该模式的上一份摘要。普通登录态执行不截屏、不录制。批量录制只对允许录制的用例分别生成视频。账号和密钥相关页面保持关闭录制。
+每次运行更新 artifacts/results/auth/ 下对应模式的 JSON 摘要，包含编号、状态、来源文件和跳过原因。单条筛选也会覆盖该模式的上一份摘要。普通登录态执行不截屏、不录制。批量录制只对允许录制的用例分别生成视频。账号和密钥相关页面保持关闭录制。
 
 在本机终端进入工程目录，执行 npm.cmd run auth:configure，按提示输入有权使用的华为测试账号和密码。密码输入不回显。Windows PowerShell Export-Clixml 使用当前 Windows 用户和计算机保护密码，用户名在 XML 中可读。凭据位于 %LOCALAPPDATA%\HarmonySuiteE2E\login.xml，请勿分享。建议用独立的低权限测试账号。不要在聊天或命令行参数里提供密码。
 
@@ -184,7 +195,7 @@ npm.cmd run test:reuse 使用持久化的独立测试配置。若未登录则直
 
 ### DeepSeek Flash 真实回显
 
-使用独立测试用户配置中已有的模型，运行 npm.cmd run test:deepseek。需要录制聊天区域时运行 npm.cmd run record:deepseek，原始工作台录像在 .runtime/auth/deepseek.mp4。每轮会向 DeepSeek 发送两次简短的真实请求，可能产生费用。默认 npm test 不执行这些请求。登录、模型表单不录制。工作台录像可能显示其他通知，分享前请审阅。
+使用独立测试用户配置中已有的模型，运行 npm.cmd run test:deepseek。需要录制聊天区域时运行 npm.cmd run record:deepseek，原始工作台录像在 artifacts/recordings/deepseek.mp4。每轮会向 DeepSeek 发送两次简短的真实请求，可能产生费用。默认 npm test 不执行这些请求。登录、模型表单不录制。工作台录像可能显示其他通知，分享前请审阅。
 
 配置前提为有效登录态、已启用的 DeepSeek 供应商 deepseek/deepseek-flash、名为 DeepSeek Flash E2E 的自定义 OpenAI 兼容模型（https://api.deepseek.com，deepseek-flash）。仅在插件设置中管理密钥，勿写入源码、报告或命令行。轮换时更新两处。没有设置模型时先通过插件模型设置配置。
 

@@ -1,3 +1,5 @@
+const outputs = require("../scripts/artifacts.cjs");
+outputs.prepare();
 const fs = require("node:fs"),
   path = require("node:path"),
   { spawnSync } = require("node:child_process");
@@ -8,7 +10,7 @@ if (flags.some((f) => !["--no-live", "--smoke"].includes(f)))
 const smoke = flags.includes("--smoke"),
   live = !smoke && !flags.includes("--no-live");
 const folder = path.resolve(
-  "record-results",
+  outputs.recordings,
   "all-" + new Date().toISOString().replace(/[:.]/g, "-"),
 );
 const videos = path.join(folder, "videos");
@@ -53,6 +55,7 @@ function run(id, name, args, env = {}, result) {
       ...process.env,
       LSP_ONLY: "0",
       RECORD: "0",
+      SUITE_VIDEO_DIR: "",
       CHAT_VIDEO: "0",
       SUITE_SMOKE: smoke ? "1" : "0",
       SUITE_VIDEO_DIR: "",
@@ -179,3 +182,5 @@ console.log(
 console.log("报告", file("index.html"));
 if (failed.length || missing.length || stages.some((s) => !s.ok))
   process.exitCode = 1;
+
+outputs.updateIndex();
