@@ -15,7 +15,7 @@ export default defineConfig({
   expect: { timeout: 7000 },
   reporter: [
     ["list"],
-    ["json", { outputFile: "run-summary.json" }],
+    ["json", { outputFile: "artifacts/reports/run-summary.json" }],
     ["html", { open: "never" }],
   ],
   outputDir:

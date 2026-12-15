@@ -1,5 +1,5 @@
 const fs = require("node:fs");
-const report = JSON.parse(fs.readFileSync("run-summary.json", "utf8"));
+const report = JSON.parse(fs.readFileSync("artifacts/reports/run-summary.json", "utf8"));
 const rows = [];
 function* suites(root) {
   for (const s of root.suites || []) {
@@ -45,7 +45,7 @@ const count = rows.filter((x) => x.pass).length;
 console.log(count, rows.length, rows.filter((x) => x.video).length);
 const template = fs.readFileSync("scripts/viewer.html", "utf8");
 fs.writeFileSync(
-  "回归报告.html",
+  "artifacts/reports/回归报告.html",
   template.replace("/*DATA*/", () =>
     JSON.stringify(rows).replaceAll("<", "\\u003c"),
   ),

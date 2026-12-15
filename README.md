@@ -6,16 +6,71 @@
 
 所有命令从仓库根目录执行。首次安装步骤见下节。
 
-| 目录 | 用途 |
+### 源码与文档
+
+```text
+harmonyos-developersuite-e2e/
+├── tests/                    桌面测试
+│   ├── suite.spec.ts         助手侧栏与工具栏
+│   ├── login.spec.ts         未登录访问
+│   ├── commands.spec.ts      命令面板
+│   ├── menus.spec.ts         右键菜单
+│   ├── keyboard.spec.ts      键盘操作
+│   ├── appearance.spec.ts    主题与侧栏恢复
+│   ├── environment.spec.ts   DevEco 配置
+│   ├── language.spec.ts      语言模式与代码片段
+│   ├── host.spec.ts          宿主注册、配置与语言服务
+│   ├── signed.auth.ts        独立登录态测试
+│   ├── contracts.cjs         插件清单与配置契约检查
+│   └── support/              公共测试代码
+│       ├── fixture.ts        工作台启动、样本和环境清理
+│       ├── SuitePage.ts      页面定位和常用操作
+│       ├── caseInfo.ts       优先级、清单关联和报告说明
+│       ├── record.ts         录屏
+│       ├── wide.ts           助手区域布局
+│       └── deepseek.ts       模型交互验证
+├── data/                     生成用例目录的输入
+│   ├── inventory-0.2.5.csv   插件功能清单基线
+│   └── scenarios.psv         人工验收场景
+├── docs/                     测试方案、编写规范和三份 CSV
+├── scripts/                  工具脚本
+│   ├── inventory.cjs         提取插件清单
+│   ├── catalog.cjs           生成用例目录与覆盖映射
+│   ├── gallery.cjs           生成录像回归报告
+│   └── viewer.html           回归报告模板
+├── auth/                     本机凭据配置与登录流程
+├── probe/                    VS Code 宿主观察扩展
+├── audit/                    审计、协议检查、离线界面与批量录制
+├── playwright.config.ts      常规与 LSP 测试配置
+├── auth.config.ts            登录态测试配置
+├── setup.ps1                 准备便携版 VS Code
+├── cleanup.ps1               清理测试样本的残留进程
+├── package.json              npm 命令和依赖
+├── package-lock.json         锁定依赖版本
+└── tsconfig.json             TypeScript 检查配置
+```
+
+[测试方案](docs/测试方案.md) 说明验收范围。[自动化用例](docs/自动化用例.csv)、[业务验收用例](docs/业务验收用例.csv) 和 [覆盖映射](docs/覆盖映射.csv) 由 catalog 生成，随代码提交。
+
+### 本地运行产物
+
+| 路径 | 内容与生成方式 |
 | --- | --- |
-| tests/ | Playwright 用例、登录态用例和包级契约测试 |
-| tests/support/ | 工作台夹具、页面对象、模型交互与录制工具 |
-| data/ | 插件清单基线和场景定义 |
-| docs/ | [测试方案](docs/测试方案.md)、业务验收用例和覆盖映射 |
-| scripts/ | 清单提取、用例目录和回归报告生成脚本 |
-| auth/ | 本机凭据配置与登录流程 |
-| probe/ | 宿主观察扩展 |
-| audit/ | 审计脚本、补充场景与报告模板 |
+| `artifacts/logs/` | 手动保存的终端输出和历史根目录日志 |
+| `artifacts/logs/audit/` | npm.cmd run audit 按阶段写入的日志，同名文件会被覆盖 |
+| `artifacts/reports/` | 默认 Playwright 报告器写入 run-summary.json，gallery 读取它并生成回归报告.html |
+| `playwright-report/` | Playwright 自带的 HTML 报告 |
+| `test-results/` | 按执行时间分隔的测试附件和失败现场 |
+| `record-results/` | 桌面录像及 record:all 批次报告 |
+| `audit/*.json`、`audit/report/` | 审计原始数据和汇总报告 |
+| `.runtime/`、`node_modules/` | 本机运行环境、登录配置和依赖 |
+
+这些路径由 Git 忽略。普通测试默认向终端输出，手动保存日志时请指定目录。PowerShell 示例：
+
+```powershell
+New-Item -ItemType Directory -Force artifacts/logs | Out-Null
+npm.cmd test -- -g "UI-05 " 2>&1 | Tee-Object -FilePath "artifacts/logs/ui-05-$(Get-Date -Format yyyyMMdd-HHmmss).log"
+```
 
 新增测试请参照 [新增用例规范](docs/新增用例规范.md)。修改测试或场景后运行 `npm.cmd run catalog`，检查 docs 下三份 CSV 的变化。提交前运行 `npm.cmd run check` 和 `npm.cmd run contracts`。运行环境、登录凭据、日志、录像和执行报告保留在本机。
 
@@ -26,7 +81,7 @@
 - npm.cmd run check 检查 TypeScript。
 - npm.cmd run contracts 执行 191 项包级检查，含 175 项清单基线、1 项数量和唯一性、15 项配置正反例。不会触发 Webview 消息或后端操作。
 - npm.cmd test 跑 16 条真实工作台与宿主用例。npm.cmd test -- -g HOST-01 复现注册差异。
-- npm.cmd run record 录制默认桌面套件。即使出现失败也请在命令结束后单独运行 npm.cmd run gallery，将最近一次完整 JSON 报告及录像生成回归报告.html。每次运行会刷新 run-summary.json 和 playwright-report，请先备份所需证据。不要在普通无录制运行后覆盖已归档的录像报告。
+- npm.cmd run record 录制默认桌面套件。即使出现失败也请在命令结束后单独运行 npm.cmd run gallery，将最近一次完整 JSON 报告及录像生成 `artifacts/reports/回归报告.html`。默认运行会刷新 `artifacts/reports/run-summary.json` 和 `playwright-report/`，请先备份所需证据。不要在普通无录制运行后覆盖已归档的录像报告。
 - npm.cmd run catalog 读取 Playwright 用例和 data/scenarios.psv，生成自动化用例、业务验收用例和覆盖映射。按验收编号保留状态与证据。清单序号固定对应 data/inventory-0.2.5.csv 数据行，升级时先复核行序与映射。
 
 ## 一键回归并录屏
@@ -48,7 +103,7 @@
 - npm.cmd run test:context 在真实工作台右键添加文件和选区，通过临时消息监听核对路径及界面可见结果，不向模型发送文件。
 - npm.cmd run test:webview 在本机无头 Edge 中载入插件原始 main.js 和 index.css，拦截页面网络，模拟宿主与会话消息，运行 72 个离线用例。使用合成账号及虚拟模型配置，离线结果不能代表真实 API 可用。
 - npm.cmd run audit:protocol 解析安装包四个方向的 TypeScript 消息联合体，按 type 或 cmd 去重。字段列表不展开嵌套类型，不将一个顶层帧算成一个完整业务功能。
-- npm.cmd run audit:report 根据最近一轮审计的本地结果生成报告，需保留原始附件。node audit/validate.cjs 在 Edge 中检查表格数量、筛选及搜索。既往录像批次和根目录的原始清单保留作参考。
+- npm.cmd run audit:report 根据最近一轮审计的本地结果生成报告，需保留原始附件。node audit/validate.cjs 在 Edge 中检查表格数量、筛选及搜索。既往录像批次和data/ 下的原始清单保留作参考。
 - 业务验收表包含原 52 组非语言服务流程的 114 条正反向步骤及 18 条新增检查，共 132 条。执行场景、关联用例和主流程验收状态分开记录。完整闭环需要工程、服务和设备三侧的证据，不能按 UI 回放通过数折算。
 
 配置目录、扩展目录与样本目录按用例分离。仅样本配置关闭工作区信任提示。脚本结束仅清理命令行精确匹配本次样本目录的残留 Harmony ACP 进程。用户级 Agent 状态仍可能共享。录像仅包含工作台，系统原生窗口与音频不在录像中。record-results 下含原始帧、日志和样本，请勿分享整个目录。真实账号请使用独立系统用户并关闭敏感阶段录制。

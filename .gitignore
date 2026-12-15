@@ -8,6 +8,7 @@ run-summary.json
 
 # Local reports and audit evidence
 /回归报告.html
+/artifacts/
 /audit/report/
 /audit/*.json
 .env

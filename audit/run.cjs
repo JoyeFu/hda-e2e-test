@@ -3,9 +3,11 @@ const fs = require("fs"),
   { spawnSync } = require("child_process");
 process.chdir(path.resolve(__dirname, ".."));
 const cli = "node_modules/@playwright/test/cli.js";
+const logDir = "artifacts/logs/audit";
+fs.mkdirSync(logDir, { recursive: true });
 let failed = false;
 function run(name, args, env = {}, artifact) {
-  const file = "audit/" + name + ".log";
+  const file = path.join(logDir, name + ".log");
   if (artifact && fs.existsSync(artifact)) fs.unlinkSync(artifact);
   console.log("Running", name);
   const fd = fs.openSync(file, "w");

@@ -5,6 +5,10 @@ const read = (f) =>
     .readFileSync(f, "utf8")
     .replace(/^\uFEFF/, "")
     .trim();
+const readLog = (name) => {
+  const file = "artifacts/logs/audit/" + name + ".log";
+  return read(fs.existsSync(file) ? file : "audit/" + name + ".log");
+};
 const json = (f) => JSON.parse(read(f));
 const desktop = json("audit/desktop-final.json"),
   web = json("audit/web-results.json"),
@@ -92,7 +96,7 @@ for (const [id, file, name] of [
   ["AUTH-LIVE", "reuse4", "复用登录态后的向导、账号、输入、模式和模型页"],
   ["CTX-LIVE", "context2", "编辑器文件与选区添加到聊天"],
 ]) {
-  const log = read("audit/" + file + ".log");
+  const log = readLog(file);
   results.push([
     id,
     "登录态",
@@ -276,8 +280,8 @@ const stat = (layer) => {
 const summary = {
   stats: ["VS Code", "登录态", "离线界面"].map(stat),
   date: desktop.stats.startTime.slice(0, 10),
-  contracts: read("audit/contracts.log").match(/pass (\d+)/)?.[1] || "未知",
-  totalChecks: Number(read("audit/contracts.log").match(/tests (\d+)/)?.[1]),
+  contracts: readLog("contracts").match(/pass (\d+)/)?.[1] || "未知",
+  totalChecks: Number(readLog("contracts").match(/tests (\d+)/)?.[1]),
   extra: commandsTable.filter((r) => r[1] === "仅运行时").length,
   seen: events.filter((r) => r[2] === "捕获请求").length,
   injected: events.filter((r) => r[2] === "注入事件").length,
