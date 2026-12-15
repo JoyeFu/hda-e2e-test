@@ -9,12 +9,7 @@ const exe = path.join(dir, "Open.exe");
 const mode = process.argv[2];
 if (process.env.DEBUG || process.env.PWDEBUG || process.env.NODE_DEBUG)
   throw Error("登录流程请关闭调试日志");
-const ext =
-  process.env.EXT_PATH ||
-  path.join(
-    require("node:os").homedir(),
-    ".vscode/extensions/huaweideveloperserviceplatform.harmonyosdevassistantforvscode-0.2.5-win32-x64",
-  );
+const { root: ext } = require("../scripts/extension.cjs").target();
 const cfg = JSON.parse(fs.readFileSync(path.join(ext, "package.json"), "utf8"))
   .contributes.configuration.properties["harmonybot.oAuthConfig"].default;
 const name = "suite-login-" + crypto.randomUUID();

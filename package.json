@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "playwright test",
+    "plugin:info": "node scripts/extension.cjs",
     "inventory": "node scripts/inventory.cjs",
     "check": "tsc --noEmit",
     "record": "set RECORD=1&& playwright test",

@@ -1,13 +1,7 @@
 const ts = require("ts-api"),
   fs = require("fs"),
-  path = require("path"),
-  os = require("os");
-const ext =
-  process.env.EXT_PATH ||
-  path.join(
-    os.homedir(),
-    ".vscode/extensions/huaweideveloperserviceplatform.harmonyosdevassistantforvscode-0.2.5-win32-x64",
-  );
+  path = require("path");
+const { root: ext } = require("../scripts/extension.cjs").target();
 const root = path.join(ext, "dist/protocol");
 const list = [
   ["webviewToHost", "WebviewToHostMessage", "type"],
@@ -66,7 +60,7 @@ for (const [f, n, d] of list) {
   console.log(f, Object.keys(data).length);
 }
 const rootCsv = fs
-  .readFileSync("data/inventory-0.2.5.csv", "utf8")
+  .readFileSync(require("../scripts/extension.cjs").inventory, "utf8")
   .split(/\r?\n/)
   .slice(1)
   .map((x) => x.split('","'))

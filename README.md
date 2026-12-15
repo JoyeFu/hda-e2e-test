@@ -1,8 +1,22 @@
-# HarmonyOS Developer Suite 0.2.5 端到端回归
+# HarmonyOS Developer Suite 端到端回归
 
-**首次接手项目请先阅读 [环境配置与首次运行](docs/环境配置与首次运行.md)**。仓库不包含被测插件。先安装依赖和 0.2.5 插件，准备 VS Code，再运行 `npm.cmd test -- -g "UI-01 "` 验证未登录首页。
+**首次接手项目请先阅读 [环境配置与首次运行](docs/环境配置与首次运行.md)**。仓库不包含被测插件。先安装依赖和待测插件，准备 VS Code，再运行 `npm.cmd test -- -g "UI-01 "` 验证未登录首页。
 
 本机使用 Windows x64、VS Code 1.149.0、Node 24、DevEco Studio 6.1.1.300。独立配置加载本机插件，不修改源码或添加标识。HOST 和 SCHEMA 用例额外加载 probe 观察扩展，检查宿主注册、配置或语言服务。常规 UI 用例通过真实工作台与嵌套 Webview 交互。
+
+## 插件版本升级
+
+执行 `npm.cmd run plugin:info` 查看被测版本、实际路径和对照基线。默认从当前用户的 .vscode/extensions 识别唯一安装。多版本并存、安装在其他位置或需要固定版本时，在同一 PowerShell 会话中指定插件根目录。
+
+```powershell
+# 示例路径，请换成实际的新版本安装目录
+$env:EXT_PATH = 'D:\extensions\harmony-suite-0.3.0'
+npm.cmd run plugin:info
+npm.cmd test -- -g "UI-01 "
+npm.cmd run contracts
+```
+
+跨版本回归保留旧基线，便于发现新增、移除和变更。升级基线前请阅读[版本切换与清单复核](docs/环境配置与首次运行.md#6-插件升级与基线切换)。
 
 ## 目录与版本管理
 
@@ -34,10 +48,12 @@ harmonyos-developersuite-e2e/
 │       ├── wide.ts           助手区域布局
 │       └── deepseek.ts       模型交互验证
 ├── data/                     生成用例目录的输入
+│   ├── baseline.json         选择对照清单版本
 │   ├── inventory-0.2.5.csv   插件功能清单基线
 │   └── scenarios.psv         人工验收场景
 ├── docs/                     测试方案、编写规范和三份 CSV
 ├── scripts/                  工具脚本
+│   ├── extension.cjs         解析插件安装位置和基线
 │   ├── inventory.cjs         提取插件清单
 │   ├── catalog.cjs           生成用例目录与覆盖映射
 │   ├── gallery.cjs           生成录像回归报告

@@ -1,12 +1,6 @@
 const { chromium } = require("playwright"),
-  path = require("node:path"),
-  os = require("node:os");
-const ext =
-  process.env.EXT_PATH ||
-  path.join(
-    os.homedir(),
-    ".vscode/extensions/huaweideveloperserviceplatform.harmonyosdevassistantforvscode-0.2.5-win32-x64",
-  );
+  path = require("node:path");
+const { root: ext } = require("../scripts/extension.cjs").target();
 const modes = ["元服务生成", "元服务转换", "三方鸿蒙化", "一多适配"].map(
   (name, i) => ({
     name,

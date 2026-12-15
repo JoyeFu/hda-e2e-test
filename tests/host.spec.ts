@@ -42,9 +42,9 @@ for (const [code, title, metadata] of [
     };
     const host = await read("host");
     expect(host.active).toBe(true);
-    expect(host.version).toBe("0.2.5");
+    expect(host.version).toBe(require("../scripts/extension.cjs").target().version);
     const entries = fs
-      .readFileSync("data/inventory-0.2.5.csv", "utf8")
+      .readFileSync(require("../scripts/extension.cjs").inventory, "utf8")
       .split(/\r?\n/)
       .map((x) => x.split('","'));
     for (const [, kind, id] of entries) {

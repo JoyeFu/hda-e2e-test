@@ -15,20 +15,24 @@ const { chromium } = require("playwright"),
     );
     assert.equal(await page.locator("nav button").count(), 7);
     await page.locator("select").selectOption({ label: "全部" });
-    assert.equal(await page.locator("tbody tr").count(), 89);
-    for (const [n, total] of [
-      ["业务场景", 52],
-      ["命令注册", 31],
-      ["四向消息", 327],
-      ["补充场景", 18],
-      ["业务验收", 132],
-      ["有效基线", 175],
-    ]) {
+    const tables = await page.evaluate(() => tabs);
+    assert.equal(
+      await page.locator("tbody tr").count(),
+      tables["测试结果"].length - 1,
+    );
+    for (const [n, rows] of Object.entries(tables).slice(1)) {
+      const total = rows.length - 1;
+      assert.ok(total > 0, n);
       await page.getByRole("button", { name: n, exact: true }).click();
       assert.equal(await page.locator("tbody tr").count(), total, n);
     }
     await page.locator("input").fill("harmonybot.addToChat");
-    assert.equal(await page.locator("tbody tr").count(), 9);
+    const matches = tables["有效基线"]
+      .slice(1)
+      .filter((row) =>
+        row.join(" ").toLowerCase().includes("harmonybot.addtochat"),
+      );
+    assert.equal(await page.locator("tbody tr").count(), matches.length);
     await page.getByRole("button", { name: "测试结果" }).click();
     assert.deepEqual(errors, []);
     console.log(

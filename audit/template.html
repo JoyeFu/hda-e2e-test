@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#193147;background:#f4f7fb;font:14px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1460px;margin:auto;padding:28px 4%}header{background:#112d44;color:white}h1{font-size:28px;margin:7px 0}p{margin:6px 0}small{color:#9de5d4;letter-spacing:1px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}article,aside,.table{background:white;border-radius:10px;border:1px solid #dce6ee;overflow:auto}article,aside{padding:15px 20px}article strong{display:block;font-size:28px;margin:3px 0}aside{margin-bottom:20px;border-left:5px solid #d67921}button,input,select{padding:8px 12px;border-radius:6px;border:1px solid #cdd9e3;background:white;font:inherit;color:inherit}button{cursor:pointer}button.active{background:#11556b;color:white}nav,form{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0}input{min-width:280px}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:10px 13px;vertical-align:top;border-bottom:1px solid #e2eaf0;min-width:90px;overflow-wrap:anywhere}thead{position:sticky;top:0;background:#dfebf3}td:first-child{font-weight:600;min-width:115px}td:nth-child(3),td:nth-child(4),td:nth-child(5){min-width:130px}td:nth-child(5){min-width:230px}tbody tr:hover{background:#eff8fb}.fail{color:#a82b23;background:#fff3ee;font-weight:bold}.pass{color:#00674e}.table{max-height:65vh}footer{color:#536d82;padding:12px 0}#meta{font-size:13px;color:#48657a}@media(max-width:750px){section{grid-template-columns:1fr 1fr}h1{font-size:21px}article{padding:10px}input{min-width:185px}}
 </style>
-<header><main><small id=date></small><h1>HarmonyOS Developer Suite · 测试覆盖审计</h1>VS Code 1.149.0　/　Windows x64　/　DevEco Studio 6.1.1.300　/　插件 0.2.5</main></header>
+<header><main><small id=date></small><h1>HarmonyOS Developer Suite · 测试覆盖审计</h1>VS Code 1.149.0　/　Windows x64　/　DevEco Studio 6.1.1.300　/　插件 <span id="plugin"></span></main></header>
 <main><section></section>
 <aside><b>尚未完成全部功能验收。优先排查文件与选区引用。</b>
 <p>真实工作台将文件路径和行号传到了助手，输入区未显示引用。离线 Webview 中，文件大小查询包含正确路径，但发送载荷 fileRefs 为空。真实模型收到的载荷尚未核对。</p>
@@ -15,10 +15,11 @@
 <script>
 const {summary:s,tabs}=/*DATA*/;
 const el=x=>document.querySelector(x),add=(p,t,x)=>{const a=document.createElement(t);a.textContent=x;p.append(a);return a}
+el('#plugin').textContent=s.plugin+' / 对照基线 '+s.baseline
 el('#date').textContent='QA  /  '+s.date
 for(const [n,a,b] of [...s.stats,['静态检查',s.contracts,s.totalChecks]]){let box=add(el('section'),'article',n);add(box,'strong',a+' / '+b);add(box,'div',b-a+' 项未通过')}
-el('#scope').textContent='清单外发现 '+s.extra+' 个运行时命令。本次排除 LSP。离线套件涉及 52 组业务场景中的 '+s.group+' 组，观察到 '+s.seen+' / 126 种界面请求，注入 '+s.injected+' / 116 种宿主事件。核心层双向协议只做了盘点。'
-const help=['本轮执行结果。可切换到全部结果，查阅通过的测试。','正常与异常流程按场景组列出，离线用例只覆盖其中部分步骤。','命令注册不等于已执行。仅运行时的命令可能是内部动作。','按顶层消息标识去重。只记录类型是否出现，未断言所有载荷、分支及嵌套动作。','适用性需单独确认，包含共享界面线索和真实环境要求。','按非 LSP 范围汇总原业务步骤与新增检查项。未将单个入口通过等同于整个流程通过。','排除语言服务后保留 175 个原始条目。原编号沿用安装包清单，避免旧证据错位。']
+el('#scope').textContent='清单外发现 '+s.extra+' 个运行时命令。本次排除 LSP。离线套件涉及 ' +s.groups+' 组业务场景中的 '+s.group+' 组，观察到 '+s.seen+' / '+s.requests+' 种界面请求，注入 '+s.injected+' / '+s.responses+' 种宿主事件。核心层双向协议只做了盘点。'
+const help=['本轮执行结果。可切换到全部结果，查阅通过的测试。','正常与异常流程按场景组列出，离线用例只覆盖其中部分步骤。','命令注册不等于已执行。仅运行时的命令可能是内部动作。','按顶层消息标识去重。只记录类型是否出现，未断言所有载荷、分支及嵌套动作。','适用性需单独确认，包含共享界面线索和真实环境要求。','按非 LSP 范围汇总原业务步骤与新增检查项。未将单个入口通过等同于整个流程通过。','排除语言服务后保留 '+(tabs['有效基线'].length-1)+' 个原始条目。原编号沿用安装包清单，避免旧证据错位。']
 let index=0
 function choose(i){
 index=i;const title=Object.keys(tabs)[i];const rows=tabs[title]

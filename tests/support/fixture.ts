@@ -10,19 +10,15 @@ import {
 import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import os from "node:os";
+
 
 const code = process.env.CODE_EXE || path.resolve(".runtime/portable/Code.exe");
-const ext =
-  process.env.EXT_PATH ||
-  path.join(
-    os.homedir(),
-    ".vscode/extensions/huaweideveloperserviceplatform.harmonyosdevassistantforvscode-0.2.5-win32-x64",
-  );
+const { target } = require("../../scripts/extension.cjs");
 export const test = base.extend<{ workbench: Page }>({
   workbench: async ({}, use, info) => {
-    for (const file of [code, path.join(ext, "package.json")])
-      if (!fs.existsSync(file)) throw Error("Missing: " + file);
+    const { root: ext, version } = target();
+    info.annotations.push({ type: "pluginVersion", description: version });
+    if (!fs.existsSync(code)) throw Error("Missing: " + code);
     const auth =
       info.title.startsWith("SIGNED-") && !!process.env.SUITE_LOGIN_PIPE;
     const root = info.outputPath("runtime");

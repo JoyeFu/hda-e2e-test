@@ -21,7 +21,7 @@ const extra = read("audit/extra.psv")
   .split(/\r?\n/)
   .slice(1)
   .map((l) => l.split("|"));
-const base = read("data/inventory-0.2.5.csv")
+const base = read(require("../scripts/extension.cjs").inventory)
   .split(/\r?\n/)
   .slice(1)
   .map((x) => x.split('","').slice(1, 3));
@@ -278,6 +278,11 @@ const stat = (layer) => {
   return [layer, items.filter((r) => r[2] === "通过").length, items.length];
 };
 const summary = {
+  plugin: artifacts.host.version,
+  baseline: require("../scripts/extension.cjs").baselineVersion,
+  groups: groups.length,
+  requests: Object.keys(wire.webviewToHost).length,
+  responses: Object.keys(wire.hostToWebview).length,
   stats: ["VS Code", "登录态", "离线界面"].map(stat),
   date: desktop.stats.startTime.slice(0, 10),
   contracts: readLog("contracts").match(/pass (\d+)/)?.[1] || "未知",

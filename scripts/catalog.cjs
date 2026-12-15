@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const baseline = fs
-  .readFileSync("data/inventory-0.2.5.csv", "utf8")
+  .readFileSync(require("../scripts/extension.cjs").inventory, "utf8")
   .trim()
   .split(/\r?\n/)
   .slice(1)
