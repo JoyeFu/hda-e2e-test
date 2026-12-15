@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { target } = require("../scripts/extension.cjs");
+const { target } = require("../../scripts/extension.cjs");
 
 test("按清单识别插件，多个版本时要求明确选择", (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "suite-versions-"));

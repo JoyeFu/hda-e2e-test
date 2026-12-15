@@ -1,5 +1,5 @@
-import { caseInfo } from "./support/caseInfo";
-import { test } from "./support/fixture";
+import { caseInfo } from "../support/caseInfo";
+import { test } from "../support/fixture";
 
 import { expect } from "@playwright/test";
 

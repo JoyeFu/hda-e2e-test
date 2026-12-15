@@ -28,19 +28,24 @@ npm.cmd run contracts
 
 ```text
 harmonyos-developersuite-e2e/
-├── tests/                    桌面测试
-│   ├── suite.spec.ts         助手侧栏与工具栏
-│   ├── login.spec.ts         未登录访问
-│   ├── commands.spec.ts      命令面板
-│   ├── menus.spec.ts         右键菜单
-│   ├── keyboard.spec.ts      键盘操作
-│   ├── appearance.spec.ts    主题与侧栏恢复
-│   ├── environment.spec.ts   DevEco 配置
-│   ├── language.spec.ts      语言模式与代码片段
-│   ├── host.spec.ts          宿主注册、配置与语言服务
+├── tests/                    按测试职责归类
+│   ├── desktop/              工作台与未登录界面
+│   │   ├── suite.spec.ts     助手侧栏与工具栏
+│   │   ├── login.spec.ts     未登录访问
+│   │   ├── commands.spec.ts  命令面板
+│   │   ├── menus.spec.ts     右键菜单
+│   │   ├── keyboard.spec.ts  键盘操作
+│   │   └── appearance.spec.ts 主题与侧栏恢复
+│   ├── host/                 宿主、开发环境与语言服务
+│   │   ├── host.spec.ts      注册、配置、路由和语言服务
+│   │   ├── environment.spec.ts  DevEco 配置
+│   │   └── language.spec.ts  语言模式与代码片段
 │   ├── authenticated/        账号、Agent、会话、聊天、日志、设置、模型和上下文
 │   │   └── *.auth.ts         独立登录态测试，不进入常规测试组
-│   ├── contracts.cjs         插件清单与配置契约检查
+│   ├── contracts/            安装包契约测试
+│   │   └── contracts.cjs     插件清单与配置检查
+│   ├── unit/                 测试工程自身的单元测试
+│   │   └── extension.unit.cjs  插件版本发现与选择
 │   └── support/              公共测试代码
 │       ├── AuthFixture.ts    登录态复用、前置条件与录制范围
 │       ├── fixture.ts        工作台启动、样本和环境清理
@@ -101,6 +106,7 @@ npm.cmd test -- -g "UI-05 " 2>&1 | Tee-Object -FilePath "artifacts/logs/ui-05-$(
 按[新机指南](docs/环境配置与首次运行.md)准备环境。CODE_EXE、EXT_PATH、DEVECO_HOME 可指定 VS Code、插件和 DevEco 根目录。录制依赖 PATH 中的 FFmpeg、微软雅黑字体及可交互桌面。
 
 - npm.cmd run check 检查 TypeScript。
+- npm.cmd run test:unit 验证插件版本选择逻辑，使用模拟安装目录，无需启动 VS Code。
 - npm.cmd run contracts 执行 191 项包级检查，含 175 项清单基线、1 项数量和唯一性、15 项配置正反例。不会触发 Webview 消息或后端操作。
 - npm.cmd test 跑 16 条真实工作台与宿主用例。npm.cmd test -- -g HOST-01 复现注册差异。
 - npm.cmd run record 录制默认桌面套件。即使出现失败也请在命令结束后单独运行 npm.cmd run gallery，将最近一次完整 JSON 报告及录像生成 `artifacts/reports/回归报告.html`。默认运行会刷新 `artifacts/reports/run-summary.json` 和 `playwright-report/`，请先备份所需证据。不要在普通无录制运行后覆盖已归档的录像报告。

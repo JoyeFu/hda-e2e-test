@@ -1,5 +1,5 @@
-import { caseInfo } from "./support/caseInfo";
-import { test } from "./support/fixture";
+import { caseInfo } from "../support/caseInfo";
+import { test } from "../support/fixture";
 import { expect } from "@playwright/test";
 import fs from "node:fs";
 for (const [code, title, metadata] of [
@@ -42,9 +42,9 @@ for (const [code, title, metadata] of [
     };
     const host = await read("host");
     expect(host.active).toBe(true);
-    expect(host.version).toBe(require("../scripts/extension.cjs").target().version);
+    expect(host.version).toBe(require("../../scripts/extension.cjs").target().version);
     const entries = fs
-      .readFileSync(require("../scripts/extension.cjs").inventory, "utf8")
+      .readFileSync(require("../../scripts/extension.cjs").inventory, "utf8")
       .split(/\r?\n/)
       .map((x) => x.split('","'));
     for (const [, kind, id] of entries) {

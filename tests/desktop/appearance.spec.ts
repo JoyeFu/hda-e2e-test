@@ -1,6 +1,6 @@
-import { caseInfo } from "./support/caseInfo";
-import { test } from "./support/fixture";
-import { SuitePage } from "./support/SuitePage";
+import { caseInfo } from "../support/caseInfo";
+import { test } from "../support/fixture";
+import { SuitePage } from "../support/SuitePage";
 import { expect } from "@playwright/test";
 
 test(

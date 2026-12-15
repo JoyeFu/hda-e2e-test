@@ -4,7 +4,7 @@ const { execFileSync } = require("node:child_process");
 const path = require("node:path"),
   os = require("node:os"),
   fs = require("node:fs");
-const { root } = require("../scripts/extension.cjs").target();
+const { root } = require("../../scripts/extension.cjs").target();
 const manifest = require(path.join(root, "package.json")).contributes;
 const Ajv = require("ajv");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "suite-baseline-"));
@@ -17,8 +17,8 @@ const rows = (f) =>
     .filter(Boolean)
     .filter((x) => !/"(languages|snippets|grammars|Schema)"|"arkts\./.test(x))
     .map((x) => x.split('","').slice(1, 4).join(" | "));
-const ids=fs.readFileSync(require("../scripts/extension.cjs").inventory,"utf8").split(/\r?\n/).slice(1).map(x=>x.split('","').slice(1,4).join(" | "))
-const baseline = rows(require("../scripts/extension.cjs").inventory);
+const ids=fs.readFileSync(require("../../scripts/extension.cjs").inventory,"utf8").split(/\r?\n/).slice(1).map(x=>x.split('","').slice(1,4).join(" | "))
+const baseline = rows(require("../../scripts/extension.cjs").inventory);
 execFileSync(process.execPath, ["scripts/inventory.cjs", root, csv]);
 const actual = rows(csv);
 fs.unlinkSync(csv);

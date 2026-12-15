@@ -30,7 +30,7 @@ function run(name, args, env = {}, artifact) {
     throw Error("缺少本次运行证据 " + artifact);
 }
 run("typecheck", ["node_modules/typescript/bin/tsc", "--noEmit"]);
-run("contracts", ["--test", "--test-reporter=spec", "tests/contracts.cjs"]);
+run("contracts", ["--test", "--test-reporter=spec", "tests/contracts/contracts.cjs"]);
 run("protocol", ["audit/protocol.cjs"], {}, "audit/protocol.json");
 run(
   "desktop-final",
