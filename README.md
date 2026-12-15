@@ -2,7 +2,7 @@
 
 **首次接手项目请先阅读 [环境配置与首次运行](docs/环境配置与首次运行.md)**。仓库不包含被测插件。先安装依赖和待测插件，准备 VS Code，再运行 `npm.cmd test -- -g "UI-01 "` 验证未登录首页。
 
-本机使用 Windows x64、VS Code 1.149.0、Node 24、DevEco Studio 6.1.1.300。独立配置加载本机插件，不修改源码或添加标识。HOST 和 SCHEMA 用例额外加载 probe 观察扩展，检查宿主注册、配置或语言服务。常规 UI 用例通过真实工作台与嵌套 Webview 交互。
+本机使用 Windows x64、VS Code 1.150.0、Node 24、DevEco Studio 6.1.1.300。独立配置加载本机插件，不修改源码或添加标识。HOST 和 SCHEMA 用例额外加载 probe 观察扩展，检查宿主注册、配置或语言服务。常规 UI 用例通过真实工作台与嵌套 Webview 交互。
 
 ## 插件版本升级
 
@@ -61,6 +61,7 @@ harmonyos-developersuite-e2e/
 │   └── scenarios.psv         人工验收场景
 ├── docs/                     测试方案、编写规范和三份 CSV
 ├── scripts/                  工具脚本
+│   ├── vscode.cjs            自动定位和检查 Code.exe
 │   ├── extension.cjs         解析插件安装位置和基线
 │   ├── inventory.cjs         提取插件清单
 │   ├── catalog.cjs           生成用例目录与覆盖映射
@@ -71,7 +72,6 @@ harmonyos-developersuite-e2e/
 ├── audit/                    审计、协议检查、离线界面与批量录制
 ├── playwright.config.ts      常规与 LSP 测试配置
 ├── auth.config.ts            登录态测试配置
-├── setup.ps1                 准备便携版 VS Code
 ├── cleanup.ps1               清理测试样本的残留进程
 ├── package.json              npm 命令和依赖
 ├── package-lock.json         锁定依赖版本
@@ -120,10 +120,12 @@ npm.cmd test -- -g "UI-05 " 2>&1 | Tee-Object -FilePath "artifacts/logs/ui-05-$(
 
 ## 在 PowerShell 运行
 
+首次运行先执行 `npm.cmd run vscode:info` 查看实际使用的 VS Code 路径和版本。已安装 VS Code 时通常无需配置。桌面、登录态、审计和批量录制都会在启动前检查。显式设置的 CODE_EXE 无效时会停止并提示修正，避免误测其他版本。
+
 按[新机指南](docs/环境配置与首次运行.md)准备环境。CODE_EXE、EXT_PATH、DEVECO_HOME 可指定 VS Code、插件和 DevEco 根目录。录制依赖 PATH 中的 FFmpeg、微软雅黑字体及可交互桌面。
 
 - npm.cmd run check 检查 TypeScript。
-- npm.cmd run test:unit 验证插件版本选择逻辑，使用模拟安装目录，无需启动 VS Code。
+- npm.cmd run test:unit 验证进程清理、编辑器路径和插件版本选择逻辑，无需启动 VS Code。
 - npm.cmd run contracts 执行 191 项包级检查，含 175 项清单基线、1 项数量和唯一性、15 项配置正反例。不会触发 Webview 消息或后端操作。
 - npm.cmd test 跑 16 条真实工作台与宿主用例。npm.cmd test -- -g HOST-01 复现注册差异。
 - npm.cmd run record 录制默认桌面套件。即使出现失败也请在命令结束后单独运行 npm.cmd run gallery，将最近一次完整 JSON 报告及录像生成 `artifacts/reports/回归报告.html`。默认运行会刷新 `artifacts/results/run-summary.json` 和 `artifacts/reports/playwright/`，请先备份所需证据。不要在普通无录制运行后覆盖已归档的录像报告。

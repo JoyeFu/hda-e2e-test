@@ -5,6 +5,7 @@
     "cleanup:agents": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File cleanup.ps1",
     "reports": "node scripts/artifacts.cjs",
     "test": "playwright test",
+    "vscode:info": "node scripts/vscode.cjs",
     "plugin:info": "node scripts/extension.cjs",
     "inventory": "node scripts/inventory.cjs",
     "check": "tsc --noEmit",

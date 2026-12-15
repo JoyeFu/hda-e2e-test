@@ -3,6 +3,7 @@ outputs.prepare();
 const fs = require("node:fs");
 const report = JSON.parse(fs.readFileSync(outputs.summary, "utf8"));
 const versions = new Set();
+const editors = new Set();
 const rows = [];
 function* suites(root) {
   for (const s of root.suites || []) {
@@ -17,6 +18,10 @@ for (const suite of suites(report))
       (a) => a.type === "pluginVersion",
     )?.description;
     if (version) versions.add(version);
+    const editor = spec.tests[0].annotations?.find(
+      (a) => a.type === "vscodeVersion",
+    )?.description;
+    if (editor) editors.add(editor);
     const id = spec.title.split(" ")[0];
     if (!r) continue;
     const video = r.attachments.find((a) => a.contentType === "video/mp4");
@@ -60,6 +65,10 @@ const template = fs.readFileSync("scripts/viewer.html", "utf8");
 fs.writeFileSync(
   outputs.gallery,
   template
+    .replace(
+      "{{VSCODE}}",
+      () => [...editors].join(", ").replaceAll("<", "&lt;") || "未记录",
+    )
     .replace(
       "{{VERSION}}",
       () => [...versions].join(", ").replaceAll("<", "&lt;") || "未记录",

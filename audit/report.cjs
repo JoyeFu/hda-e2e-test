@@ -317,6 +317,10 @@ const stat = (layer) => {
   return [layer, items.filter((r) => r[2] === "通过").length, items.length];
 };
 const summary = {
+  vscode:
+    specs
+      .flatMap((s) => s.tests[0].annotations || [])
+      .find((a) => a.type === "vscodeVersion")?.description || "未记录",
   plugin: artifacts.host.version,
   baseline: require("../scripts/extension.cjs").baselineVersion,
   groups: groups.length,

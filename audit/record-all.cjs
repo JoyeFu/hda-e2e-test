@@ -1,4 +1,5 @@
 const outputs = require("../scripts/artifacts.cjs");
+require("../scripts/vscode.cjs").prepareCode();
 outputs.prepare();
 const fs = require("node:fs"),
   path = require("node:path"),

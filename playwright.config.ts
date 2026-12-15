@@ -3,6 +3,7 @@ const outputs = require("./scripts/artifacts.cjs");
 export default defineConfig({
   testDir: "./tests",
   workers: 1,
+  globalSetup: "./scripts/desktop-setup.cjs",
   globalTeardown: "./tests/support/cleanup.ts",
   grep:
     process.env.LSP_ONLY === "1"

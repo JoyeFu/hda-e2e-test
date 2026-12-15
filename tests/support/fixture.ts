@@ -12,13 +12,17 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const code = process.env.CODE_EXE || path.resolve(".runtime/portable/Code.exe");
 const { target } = require("../../scripts/extension.cjs");
 export const test = base.extend<{ workbench: Page }>({
   workbench: async ({}, use, info) => {
     const { root: ext, version } = target();
     info.annotations.push({ type: "pluginVersion", description: version });
-    if (!fs.existsSync(code)) throw Error("Missing: " + code);
+    const code = process.env.CODE_EXE;
+    if (!code) throw Error("缺少 VS Code 启动配置");
+    info.annotations.push({
+      type: "vscodeVersion",
+      description: process.env.SUITE_VSCODE_VERSION,
+    });
     const auth =
       info.title.startsWith("SIGNED-") && !!process.env.SUITE_LOGIN_PIPE;
     const root = info.outputPath("runtime");
