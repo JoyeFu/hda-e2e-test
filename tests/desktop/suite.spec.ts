@@ -86,9 +86,12 @@ test(
     "关闭侧栏后从活动栏重新进入，核对华为账号登录入口唯一、可见且可用。",
   ),
   async ({ workbench }) => {
-    const suite = await SuitePage.open(workbench);
+    const suite = new SuitePage(workbench);
+    await workbench.keyboard.press("Control+Shift+a");
+    await suite.ready();
     const login = suite.button("华为账号登录");
-    await suite.tab.click();
+    await workbench.keyboard.press("Control+b");
+    await expect(workbench.locator(".part.sidebar")).toBeHidden();
     await expect(login).toBeHidden();
     await suite.tab.click();
     await suite.ready();

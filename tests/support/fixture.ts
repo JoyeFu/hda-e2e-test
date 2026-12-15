@@ -46,9 +46,10 @@ export const test = base.extend<{ workbench: Page }>({
     // Only initialize new test profiles. VS Code persists provider choices here.
     const ide =
       process.env.DEVECO_HOME ?? "D:/Program Files/Huawei/DevEcoStudio611";
-    if (!auth || !fs.existsSync(path.join(profile, "User", "settings.json")))
+    const settingsFile = path.join(profile, "User", "settings.json");
+    if (!auth || !fs.existsSync(settingsFile))
       fs.writeFileSync(
-        path.join(profile, "User", "settings.json"),
+        settingsFile,
         JSON.stringify({
           "security.workspace.trust.enabled": false,
           ...(auth
@@ -75,6 +76,59 @@ export const test = base.extend<{ workbench: Page }>({
             : "Default Dark Modern",
         }),
       );
+    if (auth) {
+      // Auth profile is isolated from the interactive VS Code user settings.
+      // Seed DeepSeek provider so SIGNED-AI can switch supplier vs custom models.
+      const settings = JSON.parse(fs.readFileSync(settingsFile, "utf8")) as {
+        "harmonybot.models"?: Array<Record<string, unknown>>;
+      };
+      const models = Array.isArray(settings["harmonybot.models"])
+        ? settings["harmonybot.models"]
+        : [];
+      const hasFlash = models.some((m) => {
+        const enabled = m.enabledModelIds;
+        return (
+          m.providerId === "deepseek" &&
+          Array.isArray(enabled) &&
+          enabled.includes("deepseek-flash") &&
+          !!m.apiKey
+        );
+      });
+      if (!hasFlash) {
+        const customFile = path.join(
+          process.env.USERPROFILE || "",
+          ".harmonybot",
+          "vscode-custom-models.json",
+        );
+        const custom = fs.existsSync(customFile)
+          ? (
+              JSON.parse(fs.readFileSync(customFile, "utf8")) as Array<{
+                name?: string;
+                apiKey?: string;
+                url?: string;
+              }>
+            ).find((m) => m.name === "DeepSeek Flash E2E" && m.apiKey)
+          : undefined;
+        if (!custom?.apiKey)
+          throw Error(
+            "登录态 profile 缺少 DeepSeek 供应商，且 ~/.harmonybot/vscode-custom-models.json 无 DeepSeek Flash E2E 密钥可复用",
+          );
+        const rest = models.filter((m) => m.providerId !== "deepseek");
+        settings["harmonybot.models"] = [
+          ...rest,
+          {
+            id: "e2e-deepseek-flash",
+            providerId: "deepseek",
+            providerName: "DeepSeek",
+            baseURL: custom.url || "https://api.deepseek.com",
+            apiKey: custom.apiKey,
+            enabledModelIds: ["deepseek-flash"],
+            disabledModelIds: [],
+          },
+        ];
+        fs.writeFileSync(settingsFile, JSON.stringify(settings));
+      }
+    }
     if (info.title.startsWith("HOST-03"))
       fs.writeFileSync(path.join(dir("sample"), "language.check"), "");
     if (info.title.startsWith("HOST-04"))
