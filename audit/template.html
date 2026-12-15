@@ -18,7 +18,7 @@ const el=x=>document.querySelector(x),add=(p,t,x)=>{const a=document.createEleme
 el('#plugin').textContent=s.plugin+' / 对照基线 '+s.baseline
 el('#date').textContent='QA  /  '+s.date
 for(const [n,a,b] of [...s.stats,['静态检查',s.contracts,s.totalChecks]]){let box=add(el('section'),'article',n);add(box,'strong',a+' / '+b);add(box,'div',b-a+' 项未通过')}
-el('#scope').textContent='清单外发现 '+s.extra+' 个运行时命令。本次排除 LSP。离线套件涉及 ' +s.groups+' 组业务场景中的 '+s.group+' 组，观察到 '+s.seen+' / '+s.requests+' 种界面请求，注入 '+s.injected+' / '+s.responses+' 种宿主事件。核心层双向协议只做了盘点。'
+el('#scope').textContent='条件跳过 '+s.skipped+' 项，不计入通过率。清单外发现 '+s.extra+' 个运行时命令。本次排除 LSP。离线套件涉及 ' +s.groups+' 组业务场景中的 '+s.group+' 组，观察到 '+s.seen+' / '+s.requests+' 种界面请求，注入 '+s.injected+' / '+s.responses+' 种宿主事件。核心层双向协议只做了盘点。'
 const help=['本轮执行结果。可切换到全部结果，查阅通过的测试。','正常与异常流程按场景组列出，离线用例只覆盖其中部分步骤。','命令注册不等于已执行。仅运行时的命令可能是内部动作。','按顶层消息标识去重。只记录类型是否出现，未断言所有载荷、分支及嵌套动作。','适用性需单独确认，包含共享界面线索和真实环境要求。','按非 LSP 范围汇总原业务步骤与新增检查项。未将单个入口通过等同于整个流程通过。','排除语言服务后保留 '+(tabs['有效基线'].length-1)+' 个原始条目。原编号沿用安装包清单，避免旧证据错位。']
 let index=0
 function choose(i){

@@ -38,9 +38,11 @@ harmonyos-developersuite-e2e/
 │   ├── environment.spec.ts   DevEco 配置
 │   ├── language.spec.ts      语言模式与代码片段
 │   ├── host.spec.ts          宿主注册、配置与语言服务
-│   ├── signed.auth.ts        独立登录态测试
+│   ├── authenticated/        账号、Agent、会话、聊天、日志、设置、模型和上下文
+│   │   └── *.auth.ts         独立登录态测试，不进入常规测试组
 │   ├── contracts.cjs         插件清单与配置契约检查
 │   └── support/              公共测试代码
+│       ├── AuthFixture.ts    登录态复用、前置条件与录制范围
 │       ├── fixture.ts        工作台启动、样本和环境清理
 │       ├── SuitePage.ts      页面定位和常用操作
 │       ├── caseInfo.ts       优先级、清单关联和报告说明
@@ -130,11 +132,33 @@ npm.cmd test -- -g "UI-05 " 2>&1 | Tee-Object -FilePath "artifacts/logs/ui-05-$(
 
 ## 单账号登录后回归
 
+登录态测试见 [tests/authenticated](tests/authenticated/)。每条用例串行启动独立工作台，复用同一份测试登录配置。未满足首次向导、模型配置等条件的用例会显示跳过原因。测试启动失败、登录失效或断言不符合预期时会报告失败。
+
+| 命令 | 选择的用例 |
+| --- | --- |
+| `npm.cmd run auth:list` | 列出 8 个模块的 13 条用例，不启动桌面 |
+| `npm.cmd run login` | SIGNED-LOGIN-01，必要时进入授权 |
+| `npm.cmd run test:authenticated` | 先执行 login，再执行下面的 reuse 组 |
+| `npm.cmd run test:reuse` | 账号菜单、向导、模式、输入、日志、模型列表与表单取消、新建会话、首次配置，共 9 条 |
+| `npm.cmd run test:context` | SIGNED-CTX-01 整文件和 SIGNED-CTX-02 代码选区，分别检查消息和可见引用 |
+| `npm.cmd run test:deepseek` | SIGNED-AI-01 依次发送两次真实请求，可能计费。保留为一条用例以验证新会话隔离 |
+
+单独验证模型表单取消和选区引用时可执行：
+
+```powershell
+npm.cmd run test:reuse -- -g "SIGNED-MODEL-02"
+npm.cmd run test:context -- -g "SIGNED-CTX-02"
+```
+
+需要单独录制时使用 `npm.cmd run record:reuse -- -g "SIGNED-SESSION-01"` 或 `npm.cmd run record:context`，结果写入 record-results/auth-时间戳/。仅录制标记为允许的场景，在这些场景的操作断言失败时尝试保存失败截图。分享前检查画面中的通知和工程信息。
+
+每次运行更新 .runtime/auth/ 下对应模式的 JSON 摘要，包含编号、状态、来源文件和跳过原因。单条筛选也会覆盖该模式的上一份摘要。普通登录态执行不截屏、不录制。批量录制只对允许录制的用例分别生成视频。账号和密钥相关页面保持关闭录制。
+
 在本机终端进入工程目录，执行 npm.cmd run auth:configure，按提示输入有权使用的华为测试账号和密码。密码输入不回显。Windows PowerShell Export-Clixml 使用当前 Windows 用户和计算机保护密码，用户名在 XML 中可读。凭据位于 %LOCALAPPDATA%\HarmonySuiteE2E\login.xml，请勿分享。建议用独立的低权限测试账号。不要在聊天或命令行参数里提供密码。
 
 执行 npm.cmd run test:authenticated。这个命令会复用 .runtime/auth/profile 中的插件登录态，未登录才尝试一次授权。更换测试账号前先在独立测试插件里退出旧账号，仅更改凭据不会切换现有会话。未配置凭据时可以直接手动登录。测试启动独立 Edge，验证插件授权地址、客户端、权限范围、回调及应用名称后尝试填写并点击“授权并登录”。该按钮涉及关联账号、头像昵称以及 AG Connect 应用开发调试权限。请只在同意授权时运行。验证码、二次确认、隐私协议或表单变化由用户在窗口中处理，最长等待 5 分钟。若插件状态未恢复，先检查浏览器及插件窗口。不会自动重复提交。
 
-账号菜单出现退出登录后才执行登录后工具栏、日志菜单检查。未配置模型请求、云测、签名或发布任务。登录套件独立运行，关闭截图、录像、重试和跟踪。默认 npm test 仍跑原来的独立未登录及宿主用例。系统默认浏览器不会被修改。请勿并发运行登录套件，避免同一回调端口和用户目录冲突。
+登录后界面组不发送模型请求，也不启动云测、签名或发布。登录套件独立运行，关闭截图、录像、重试和跟踪。默认 npm test 仍跑原来的独立未登录及宿主用例。系统默认浏览器不会被修改。请勿并发运行登录套件，避免同一回调端口和用户目录冲突。
 
 - npm.cmd run auth:check 只报告插件登录状态。命令执行成功不代表账号已登录。
 - npm.cmd run auth:preview 从未登录页打开真实授权页面，核对表单，不读密码、不提交。

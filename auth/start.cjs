@@ -180,6 +180,20 @@ async function main() {
     ].includes(mode)
   )
     throw Error();
+  const args = process.argv.slice(3);
+  if (args.length && (args.length !== 2 || !["-g", "--grep"].includes(args[0])))
+    throw Error("仅支持 -g 筛选");
+  if (mode === "test") {
+    // Complete authorization once. Each subsequent case only reuses the profile.
+    const login = spawnSync(process.execPath, [__filename, "login"], {
+      stdio: "inherit",
+      env: { ...process.env, SUITE_AUTH_JSON: "" },
+    });
+    if (login.status !== 0) {
+      process.exitCode = login.status ?? 1;
+      return;
+    }
+  }
   fs.mkdirSync(dir, { recursive: true });
   const compile = spawnSync(
     path.join(
@@ -193,9 +207,17 @@ async function main() {
   const env = {
     ...process.env,
     SUITE_LOGIN_PIPE: name,
-    SUITE_AUTH_MODE: mode,
+    SUITE_AUTH_MODE: mode === "test" ? "reuse" : mode,
     RECORD: "0",
   };
+  if (
+    process.env.SUITE_RECORD_AUTH === "1" &&
+    ["reuse", "context"].includes(mode)
+  ) {
+    env.SUITE_VIDEO_DIR = path.resolve("record-results", "auth-" + Date.now());
+    fs.mkdirSync(env.SUITE_VIDEO_DIR, { recursive: true });
+    console.log("登录态用例录像目录", env.SUITE_VIDEO_DIR);
+  }
   let browser,
     done = false,
     opened = false;
@@ -347,7 +369,13 @@ async function main() {
   );
   const job = spawn(
     process.execPath,
-    ["node_modules/@playwright/test/cli.js", "test", "-c", "auth.config.ts"],
+    [
+      "node_modules/@playwright/test/cli.js",
+      "test",
+      "-c",
+      "auth.config.ts",
+      ...args,
+    ],
     { env, stdio: "inherit" },
   );
   job.on("exit", async (code) => {

@@ -36,7 +36,10 @@ const fs = require("node:fs"),
       );
     }
     await p.locator("select").selectOption({ label: "未通过" });
-    if ((await buttons.count()) !== data.rows.filter((x) => !x.pass).length)
+    if (
+      (await buttons.count()) !==
+      data.rows.filter((x) => !x.pass && !x.skipped).length
+    )
       throw Error("筛选结果不符");
     console.log("报告校验通过");
   } finally {

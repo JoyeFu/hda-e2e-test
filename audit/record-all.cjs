@@ -28,7 +28,7 @@ const save = () => {
       ),
   );
 };
-function add(group, id, name, pass, ext = "mp4") {
+function add(group, id, name, pass, ext = "mp4", skipped = false) {
   const clip = ext ? id + "." + ext : "";
   const recorded =
     !!clip &&
@@ -39,6 +39,7 @@ function add(group, id, name, pass, ext = "mp4") {
     id,
     name,
     pass,
+    skipped,
     clip: recorded ? "videos/" + clip : "",
     missing: !!ext && !recorded,
   });
@@ -127,13 +128,31 @@ for (const [mode, id, name] of [
   run(
     id,
     name,
-    ["auth/start.cjs", mode],
+    [
+      "auth/start.cjs",
+      mode,
+      ...(smoke && mode === "reuse" ? ["-g", "SIGNED-SESSION-01"] : []),
+    ],
     {
       SUITE_VIDEO_DIR: videos,
-      SUITE_CLIP: id,
+      SUITE_AUTH_JSON: file(id + ".json"),
       CHAT_VIDEO: mode === "models" ? "1" : "0",
     },
-    (ok) => add("登录态", id, name, ok),
+    () => {
+      const data = JSON.parse(fs.readFileSync(file(id + ".json"), "utf8"));
+      if (!data.rows.length) throw Error("缺少登录用例结果");
+      for (const row of data.rows) {
+        const skipped = row.status === "skipped";
+        add(
+          "登录态",
+          row.id,
+          row.name + (row.reason ? " · " + row.reason : ""),
+          row.status === "passed",
+          row.video && !skipped ? "mp4" : null,
+          skipped,
+        );
+      }
+    },
   );
 }
 run(
@@ -147,7 +166,7 @@ run(
     for (const r of results) add("离线界面", r.id, r.name, r.pass, "webm");
   },
 );
-const failed = rows.filter((x) => !x.pass),
+const failed = rows.filter((x) => !x.pass && !x.skipped),
   missing = rows.filter((x) => x.missing);
 console.log(
   "\n录像",

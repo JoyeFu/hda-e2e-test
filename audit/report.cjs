@@ -25,7 +25,9 @@ const base = read(require("../scripts/extension.cjs").inventory)
   .split(/\r?\n/)
   .slice(1)
   .map((x) => x.split('","').slice(1, 3));
-const plan = require("csv-parse/sync").parse(read("docs/业务验收用例.csv")).slice(1);
+const plan = require("csv-parse/sync")
+  .parse(read("docs/业务验收用例.csv"))
+  .slice(1);
 for (const arr of [cases, extra, plan])
   for (let i = arr.length - 1; i >= 0; i--)
     if (/^(LSP-|EXT-(0[5-9]|1[0-6])$)/.test(arr[i][0])) arr.splice(i, 1);
@@ -97,10 +99,45 @@ for (const [id, file, name] of [
   ["CTX-LIVE", "context2", "编辑器文件与选区添加到聊天"],
 ]) {
   const log = readLog(file);
+  const line = log.split(/\r?\n/).find((x) => x.startsWith("AUTH_RESULTS "));
+  if (line) {
+    const { rows } = JSON.parse(line.slice("AUTH_RESULTS ".length));
+    for (const row of rows)
+      results.push([
+        row.id,
+        "登录态",
+        row.status === "passed"
+          ? "通过"
+          : row.status === "skipped"
+            ? "跳过"
+            : "失败",
+        row.name,
+        row.reason ||
+          (row.id.startsWith("SIGNED-CTX-")
+            ? issues["CTX-LIVE"] +
+              " " +
+              log
+                .split(/\r?\n/)
+                .filter((l) =>
+                  l.startsWith(
+                    "编辑器到 Webview " +
+                      (row.id.endsWith("01") ? "文件" : "选区"),
+                  ),
+                )
+                .join(" / ")
+            : "未使用真实模型生成内容。"),
+        "tests/authenticated/" + row.file,
+      ]);
+    continue;
+  }
   results.push([
     id,
     "登录态",
-    /1 passed/.test(log) ? "通过" : /1 failed/.test(log) ? "失败" : "未完成",
+    /\d+ failed/.test(log)
+      ? "失败"
+      : /\d+ passed/.test(log)
+        ? "通过"
+        : "未完成",
     name,
     id === "CTX-LIVE"
       ? issues[id] +
@@ -110,7 +147,7 @@ for (const [id, file, name] of [
           .filter((l) => l.startsWith("编辑器到 Webview "))
           .join(" / ")
       : "未使用真实模型生成内容。",
-    "tests/signed.auth.ts",
+    "tests/authenticated/（历史汇总）",
   ]);
 }
 for (const w of web)
@@ -274,7 +311,7 @@ const tabs = {
 };
 for (const [n, t] of Object.entries(tabs)) csv(n, t);
 const stat = (layer) => {
-  const items = results.filter((r) => r[1] === layer);
+  const items = results.filter((r) => r[1] === layer && r[2] !== "跳过");
   return [layer, items.filter((r) => r[2] === "通过").length, items.length];
 };
 const summary = {
@@ -283,6 +320,7 @@ const summary = {
   groups: groups.length,
   requests: Object.keys(wire.webviewToHost).length,
   responses: Object.keys(wire.hostToWebview).length,
+  skipped: results.filter((r) => r[2] === "跳过").length,
   stats: ["VS Code", "登录态", "离线界面"].map(stat),
   date: desktop.stats.startTime.slice(0, 10),
   contracts: readLog("contracts").match(/pass (\d+)/)?.[1] || "未知",
